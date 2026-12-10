@@ -42,13 +42,13 @@ def authors(paper):
     return escape(paper['authors']).replace('Ming Chen', '<strong>Ming Chen</strong>')
 
 
-def journal_rankings(paper):
+def journal_rankings(paper, *, core_label='CORE A* (2020)'):
     rankings = paper.get('journal_rankings')
     if not rankings:
         return ''
     items = ''.join(f'<li>{link(url, name)} <span>{escape(context)}</span></li>'
                     for name, context, url in rankings)
-    return f'''<details class="rs-rankings"><summary>Journal rankings · JCR Q1 · CCF A · CORE A* (2020)</summary>
+    return f'''<details class="rs-rankings"><summary>Journal rankings · JCR Q1 · CCF A · {escape(core_label)}</summary>
         <ul>{items}</ul></details>'''
 
 
@@ -125,7 +125,7 @@ def publication_row(paper):
       <p class="rs-authors">{authors(paper)}{author_note}</p>
       <p class="rs-pub-summary">{escape(paper['featured_text'])}</p>
       <div class="rs-links">{case}{paper_links(paper)}</div>
-      {journal_rankings(paper)}<details class="rs-citation"><summary>BibTeX</summary><pre id="{cite_id}">{escape(paper['bibtex'])}</pre>
+      {journal_rankings(paper, core_label='CORE A*')}<details class="rs-citation"><summary>BibTeX</summary><pre id="{cite_id}">{escape(paper['bibtex'])}</pre>
       <button type="button" data-copy-citation="{cite_id}" aria-label="Copy citation for {escape(paper['name'])}">Copy citation</button>
       </details></div></article>'''
 
