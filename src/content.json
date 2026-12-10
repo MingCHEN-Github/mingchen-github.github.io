@@ -859,7 +859,8 @@
       "figure_label": "Robot demonstration",
       "figure_page": 6,
       "pdf": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8023652",
-      "download_label": "Publisher PDF (access may be required)",
+      "local_pdf": "/assets/papers/nao.pdf",
+      "download_label": "Download paper PDF",
       "thumbnail": "/assets/figures/nao-prototype-thumb.webp"
     }
   ],
