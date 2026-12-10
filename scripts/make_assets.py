@@ -1,108 +1,139 @@
 #!/usr/bin/env python3
-"""Generate the public, downloadable CV from the portfolio data (ReportLab)."""
+"""Build the printable academic CV from the site's verified records (ReportLab)."""
 from html import escape
 import json
 from pathlib import Path
 from urllib.parse import urljoin
 
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import KeepTogether, PageBreak, Paragraph, SimpleDocTemplate
+from reportlab.platypus import HRFlowable, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Table, TableStyle
 
-from career import selected_papers
-
+from career import publication_groups, venue_line
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / 'src/content.json').read_text())
 OUTPUT = ROOT / 'src/static/ming-chen-cv.pdf'
-INK = '#151b24'
-MUTED = '#505c67'
-ACCENT = '#253eab'
+INK, MUTED, ACCENT, RULE = '#172133', '#455264', '#253e91', '#c9cfd8'
+WIDTH = A4[0] - 96
 
 
-def style(name, font, size, leading, color, before=0, after=0):
-    return ParagraphStyle(name, fontName=font, fontSize=size, leading=leading,
-                          textColor=colors.HexColor(color), spaceBefore=before, spaceAfter=after)
+def style(name,font,size,leading,color=INK,after=0,before=0,**kwargs):
+    return ParagraphStyle(name,fontName=font,fontSize=size,leading=leading,textColor=colors.HexColor(color),
+                          spaceAfter=after,spaceBefore=before,splitLongWords=True,**kwargs)
 
 
 STYLES = {
-    'name': style('name','Times-Bold',34,39,INK,0,3),
-    'title': style('title','Times-Bold',24,30,INK,0,11),
-    'role': style('role','Helvetica-Bold',12,17,ACCENT,0,7),
-    'section': style('section','Times-Bold',16,21,INK,12,6),
-    'sub': style('sub','Helvetica-Bold',10.6,14,INK,8,2),
-    'body': style('body','Helvetica',9.8,14.2,INK,0,4),
-    'meta': style('meta','Helvetica',9,12.5,MUTED,0,3),
+    'name':style('name','Times-Bold',32,37,after=3,alignment=TA_CENTER),
+    'subtitle':style('subtitle','Times-Italic',12.2,16,alignment=TA_CENTER),
+    'contact':style('contact','Helvetica',8.9,13.2,MUTED,alignment=TA_CENTER),
+    'section':style('section','Times-Bold',16.8,20,after=3,before=10,keepWithNext=True),
+    'sub':style('sub','Helvetica-Bold',10.25,13,after=2,before=5.5,keepWithNext=True),
+    'text':style('text','Times-Roman',11.1,14.0,after=4.1),
+    'meta':style('meta','Helvetica',8.55,11.8,MUTED,after=4),
+    'compact':style('compact','Times-Roman',10.45,13.0,after=3.1),
+    'rowkey':style('rowkey','Helvetica-Bold',8.9,12.2),
+    'rowvalue':style('rowvalue','Times-Roman',10.8,13.5),
+    'reference':style('reference','Times-Roman',10.65,13.5,after=5,leftIndent=20,firstLineIndent=-20),
+    'award':style('award','Times-Roman',10.3,12.4,after=1.5),
 }
 
 
-def paragraph(markup, kind='body'):
-    return Paragraph(markup, STYLES[kind])
+def para(text,kind='text'):
+    return Paragraph(text,STYLES[kind])
 
 
-def link(url, label):
-    absolute = urljoin(DATA['site_url'], url)
-    return f'<link href="{escape(absolute,quote=True)}" color="{ACCENT}"><u>{escape(label)}</u></link>'
+def href(url,label):
+    dest=escape(urljoin(DATA['site_url']+'/',url),quote=True)
+    return f'<link href="{dest}" color="{ACCENT}"><u>{escape(label)}</u></link>'
 
 
-def bundle(title, meta, description):
-    return KeepTogether([paragraph(escape(title),'sub'),paragraph(escape(meta),'meta'),paragraph(escape(description))])
+def section(title):
+    return KeepTogether([para(escape(title),'section'),
+        HRFlowable(width='100%',thickness=.5,color=colors.HexColor(RULE),spaceAfter=5)])
 
 
-def footer(canvas, document):
-    canvas.saveState()
-    width = A4[0]
-    canvas.setStrokeColor(colors.HexColor('#bdc9c5'))
-    canvas.line(45,41,width-45,41)
-    canvas.setFillColor(colors.HexColor(MUTED))
-    canvas.setFont('Helvetica',8.4)
-    canvas.drawString(45,26,'Ming Chen   /   Curriculum vitae   /   December 2026')
-    canvas.drawRightString(width-45,26,str(document.page))
-    canvas.restoreState()
+def entry(item,extra=''):
+    lines=[para(escape(item['role']),'sub'),
+           para(escape(item['organization'])+'  ·  '+escape(item['date']),'meta')]
+    if extra:lines.append(para(extra))
+    lines.extend(para(escape(point)) for point in item['cv_points'])
+    return KeepTogether(lines)
+
+
+def key_values(rows):
+    table=Table([[para(escape(k),'rowkey'),para(escape(v),'rowvalue')] for k,v in rows],
+                colWidths=[112,WIDTH-112],hAlign='LEFT')
+    table.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),0),
+        ('RIGHTPADDING',(0,0),(-1,-1),6),('TOPPADDING',(0,0),(-1,-1),2.5),('BOTTOMPADDING',(0,0),(-1,-1),2.5)]))
+    return table
+
+
+def add_citation(item,index):
+    authors=escape(item['authors']).replace('Ming Chen','<b>Ming Chen</b>')
+    options=[href(item['paper'],'Record')]
+    pdf = item.get('local_pdf') or item.get('pdf')
+    if pdf:options.append(href(pdf,'PDF' if item.get('local_pdf') else 'Publisher PDF'))
+    if item.get('code'):options.append(href(item['code'],'Code'))
+    return para(f'[{index}] &nbsp; {authors}. {escape(item["paper_title"])}. '
+                f'<i>{escape(venue_line(item))}</i>. &nbsp; '+ ' · '.join(options),'reference')
+
+
+def footer(canvas,doc):
+    canvas.saveState();right=A4[0]-42
+    canvas.setStrokeColor(colors.HexColor(RULE));canvas.setLineWidth(.45)
+    if doc.page>1:
+        canvas.setFont('Helvetica',8.4);canvas.setFillColor(colors.HexColor(MUTED))
+        canvas.drawString(42,A4[1]-27,'Ming Chen, PhD');canvas.drawRightString(right,A4[1]-27,'Academic curriculum vitae');canvas.line(42,A4[1]-34,right,A4[1]-34)
+    canvas.line(42,38,right,38);canvas.setFillColor(colors.HexColor(MUTED));canvas.setFont('Helvetica',8.3)
+    canvas.drawString(42,24,'December 2026');canvas.drawRightString(right,24,f'Ming Chen   /   {doc.page}');canvas.restoreState()
 
 
 def create_cv():
-    story = [
-        paragraph('Ming Chen, PhD','name'), paragraph('Lead Data Scientist, CyterX','role'),
-        paragraph('Melbourne, Australia  ·  '+link('mailto:'+DATA['email'],DATA['email'])+'  ·  '+link(DATA['site_url'],'Portfolio'),'meta'),
-        paragraph('  ·  '.join(link(DATA[key],label) for key,label in [('github','GitHub'),('linkedin','LinkedIn'),('scholar','Google Scholar'),('orcid','ORCID')]),'meta'),
-        paragraph('Professional experience','section'),
-    ]
-    for item in DATA['experience']:
-        story.append(bundle(item['role'], item['organization']+'  ·  '+item['date'], item['summary']))
-    story += [paragraph('Education','section'),
-        KeepTogether([paragraph('PhD in Engineering and IT (Computer Science)','sub'),
-            paragraph('University of Melbourne  ·  March 2022–April 2026','meta'),
-            paragraph(link(DATA['thesis']['url'],DATA['thesis']['title'])+'. Supervised by Rajkumar Buyya, Maria Rodriguez Read and Muhammed Tawfiqul Islam.')]),
-        bundle('BEng (Hons) in Intelligence Science and Technology','Hunan University  ·  September 2012–June 2016','Outstanding Undergraduate Thesis.'),
-        PageBreak(), paragraph('Selected research','title'), paragraph(escape(DATA['research_profile'])),
-        paragraph('Publications and preprints','section')]
-    for item in selected_papers(DATA):
-        resources = [link(item['paper'],'Paper')]
-        if item.get('code'):
-            resources.append(link(item['code'],'Code'))
-        story.append(KeepTogether([paragraph(escape(item['paper_title']),'sub'),
-            paragraph(escape(item['authors']),'body'), paragraph(escape(item['venue'])+'  ·  '+'  ·  '.join(resources),'meta')]))
-    story += [paragraph('Earlier publications','section'),paragraph('Co-authored work covers telecom alarm prediction and network-state changes, anti-fraud modelling and financial behaviour. My early robotics research studied dialect speech interaction with a NAO robot.'),paragraph(link('/publications/','Complete publication list and research summaries')),
-        paragraph('Engineering study','section'), paragraph('In a Mainrun assessment I completed 197 seven-epoch Transformer training experiments, reproduced the selected CUDA states and checked differences on CPU. I reused the validation set during development. '+link('/engineering/reproducible-training/','Read the study')),
-        PageBreak(),paragraph('Industry projects and teaching','title'),paragraph('As a supervisor in the University of Melbourne’s Master of Data Science program, I guided 10 industry projects involving approximately 50 postgraduate students.'),
-        paragraph('Selected partner projects','section')]
-    for partner in DATA['collaborations']:
-        story.append(paragraph('<b>'+escape(partner['partner'])+'</b>  ·  '+escape(partner['summary'])))
-    story.append(paragraph('Teaching appointments','section'))
-    for item in DATA['teaching']:
-        story.append(bundle(item['role']+' · '+item['institution'],item['date']+'  ·  '+item['course'],item['summary']))
-    story += [paragraph('Technical skills','section'),
-        paragraph('<b>Programming and systems</b>  ·  Python, Swift, Java, C/C++, MATLAB, Linux, Docker, Kubernetes, ROS.'),
-        paragraph('<b>Data and research</b>  ·  Wearable sensing, time-series forecasting, PyTorch, telemetry analysis, ensemble learning, LLM workflows and reproducible experiments.'),paragraph('Selected recognition','section')]
-    for item in DATA['recognition']:
-        story.append(paragraph(escape(item['year']+'  ·  '+item['title']+'  ·  '+item['context']),'meta'))
-    doc = SimpleDocTemplate(str(OUTPUT),pagesize=A4,rightMargin=45,leftMargin=45,topMargin=39,bottomMargin=54,
-                            title='Ming Chen | Curriculum vitae',author='Ming Chen',subject='Professional and research experience')
+    ac=DATA['academic_cv'];roles={r['id']:r for r in DATA['experience']};thesis=DATA['thesis']
+    story=[para('Ming Chen, PhD','name'),para('Academic curriculum vitae','subtitle'),
+           para('Lead Data Scientist, CyterX  ·  PhD, University of Melbourne','contact'),
+           para('Melbourne, Australia  ·  '+href('mailto:'+DATA['email'],DATA['email'])+'  ·  '+href(DATA['site_url'],'Personal website'),'contact'),
+           para('  ·  '.join(href(DATA[k],label) for k,label in [('scholar','Google Scholar'),('orcid','ORCID'),('github','GitHub'),('linkedin','LinkedIn')]),'contact'),
+           section('Academic profile'),para(escape(ac['profile'])),section('Education')]
+    thesis_line='<i>'+href(thesis['url'],thesis['title'])+'</i> · '+href(thesis.get('local_pdf',thesis['pdf']),'PDF')
+    story.extend([entry(ac['education'][0],thesis_line),entry(ac['education'][1]),section('Academic appointments and teaching')])
+    for key in ('supervision','monash'):story.append(entry(roles[key]))
+    for t in DATA['teaching']:
+        if t.get('code'):
+            label=t['code']+' '+t['course'];story.append(para(href(t['url'],label)+'  ·  '+escape(t['date']),'compact'))
+        else:
+            story.append(KeepTogether([para(escape(t['role']+' · '+t['institution']),'sub'),
+                para(escape(t['course']+'  ·  '+t['date']),'meta'),para(escape(t['summary']),'compact')]))
+    story.extend([PageBreak(),section('Research interests'),key_values(ac['interests']),section('Research and professional experience')])
+    for key in ('wearables','phd','telecom','robotics'):story.append(entry(roles[key]))
+    story.append(section('Selected research and engineering contributions'))
+    for name,topic,desc,url in ac['research_outputs']:
+        story.append(para('<b>'+href(url,name)+'</b>  ·  '+escape(topic)+'. '+escape(desc),'compact'))
+    story += [PageBreak(),section('Publications and preprints')]
+    index=1
+    for label,items in publication_groups(DATA):
+        story.append(para(escape(label),'sub'))
+        for paper in items:
+            story.append(add_citation(paper,index));index+=1
+    story += [section('Technical reports'),
+              para('Ming Chen. <i>'+href('/engineering/reproducible-training/',DATA['reports'][0]['paper_title'])+'</i>.','compact')]
+    for item in DATA.get('reports',[]):
+        ref=href(item['local_pdf'],'PDF') if item.get('local_pdf') else ''
+        story.append(para('<b>'+escape(item['title'])+'</b> · '+escape(item['date'])+' · '+escape(str(item['pages']))+' pages. '+escape(item['summary'])+' '+ref,'compact'))
+    story += [PageBreak(),section('Industry supervision and collaboration'),para('Supervised 10 industry-partner projects with approximately 50 Master of Data Science students at the University of Melbourne. '+escape(ac['teaching_approach']),'compact')]
+    for item in DATA['collaborations']:
+        story.append(para('<b>'+escape(item['partner'])+'</b>. '+escape(item['summary']),'compact'))
+    story += [section('Research translation'),para(escape(ac['translation'])+' '+href('https://quantumvio.com/','QuantumVIO'),'compact'),section('Technical skills'),key_values(ac['skills']),para(escape(ac['languages']),'compact'),section('Awards and recognition')]
+    for item in ac['awards']:
+        story.append(para('<b>'+escape(item['year'])+'</b> &nbsp; '+escape(item['title'])+' · '+escape(item['context']),'award'))
+    doc=SimpleDocTemplate(str(OUTPUT),pagesize=A4,leftMargin=42,rightMargin=42,topMargin=44,bottomMargin=48,
+                          title='Ming Chen | Academic curriculum vitae',author='Ming Chen',subject='Research, publications, teaching and professional experience')
     doc.build(story,onFirstPage=footer,onLaterPages=footer)
 
 
-if __name__ == '__main__':
+if __name__=='__main__':
     create_cv()
     print(OUTPUT)

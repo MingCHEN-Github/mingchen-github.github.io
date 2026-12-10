@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="248" viewBox="0 0 560 248">
+  <title>Cloud robotics mapping workflow</title>
+  <desc>Two robots send sensor observations to a central server that fuses those observations into a shared map.</desc>
+  <rect width="560" height="248" rx="8" fill="#edf1f5"/>
+  <g font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#1e2d43" font-size="18">
+    <g fill="#fff" stroke="#8798ae" stroke-width="2">
+      <rect x="22" y="37" width="112" height="64" rx="9"/>
+      <rect x="22" y="148" width="112" height="64" rx="9"/>
+      <rect x="206" y="83" width="135" height="82" rx="9"/>
+      <rect x="405" y="61" width="131" height="106" rx="6"/>
+    </g>
+    <text x="78" y="76">Robot A</text><text x="78" y="187">Robot B</text>
+    <text x="274" y="118">Mapping</text><text x="274" y="142">server</text>
+    <text x="470" y="195">Shared map</text>
+  </g>
+  <g stroke="#253eab" stroke-width="3" fill="none" stroke-linejoin="round">
+    <path d="M134 69h31v55h35m-66 56h31v-56m177 0h58"/>
+    <path d="m192 117 8 7-8 7m199-14 8 7-8 7"/>
+    <path d="M423 87h43v18h48m-90 35v-34h22v32h36v-20h32" stroke="#416785"/>
+  </g>
+</svg>

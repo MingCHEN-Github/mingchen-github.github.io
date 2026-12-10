@@ -19,12 +19,13 @@
       <a href="/#work">Selected work</a><span aria-hidden="true">/</span>Cloud &amp; edge systems</nav>
       <div class="rs-case-intro"><div><p class="rs-meta">IEEE TSC · 2026 · iDynamics</p>
       <h1>Replay changing workloads on a 46-node Kubernetes testbed</h1><p class="rs-intro">iDynamics runs real microservices under repeatable changes in request mix, service traffic and network conditions.</p>
-      <div class="rs-links"><a href="https://doi.org/10.1109/TSC.2026.3735871">Read paper</a><a href="https://arxiv.org/abs/2503.16029">Open preprint</a><a href="https://github.com/Cloudslab/iDynamics">Source code</a></div></div><figure class="rs-figure">
+      <div class="rs-links"><a href="/assets/papers/idynamics.pdf" download>Download arXiv PDF</a><a href="https://doi.org/10.1109/TSC.2026.3735871">Read paper</a><a href="https://arxiv.org/abs/2503.16029">Open preprint</a><a href="https://github.com/Cloudslab/iDynamics">Source code</a></div></div><figure class="rs-figure">
       <a href="/assets/figures/idynamics-framework.webp" aria-label="View full-size figure from iDynamics">
         <img src="/assets/figures/idynamics-framework.webp" alt="The graph analyzer and networking manager provide changing inputs to a scheduling policy running on Kubernetes." width="1700" height="670"></a>
       <figcaption>The graph analyzer measures service traffic while the networking manager controls and measures the links between nodes. Both feed the policy under test. <a href="https://doi.org/10.1109/TSC.2026.3735871">Fig. 2 in the paper</a></figcaption></figure></div></div></header>
       <div class="container rs-case-grid"><aside class="rs-facts" aria-label="Study details">
-        <dl><dt>Research area</dt><dd>Cloud &amp; edge systems</dd><dt>Evaluation setting</dt><dd>46-node Kubernetes cluster</dd><dt>Measurement</dt><dd>Network-emulation fidelity</dd><dt>Tools and methods</dt><dd>Kubernetes, Python, Istio, Prometheus</dd></dl></aside>
+        <dl><dt>Research area</dt><dd>Cloud &amp; edge systems</dd><dt>Evaluation setting</dt><dd>46-node Kubernetes cluster</dd><dt>Measurement</dt><dd>Network-emulation fidelity</dd><dt>Tools and methods</dt><dd>Kubernetes, Python, Istio, Prometheus</dd></dl><details class="rs-rankings"><summary>Journal rankings · JCR Q1 · CCF A · CORE A* (2020)</summary>
+        <ul><li><a href="https://open.ieee.org/wp-content/uploads/IEEE-Title-List-September-2026-CAPES.pdf#page=3">JCR 2025 · Q1</a> <span>Journal Impact Factor quartile, as listed by IEEE.</span></li><li><a href="https://www.ccf.org.cn/ccf/contentcore/resource/download?ID=112CF3BF7E1140ACEB271ADAED12A67ADFABB8FF099E40C2759502A85C8A281F#page=24">CCF 2026 · A</a> <span>Software Engineering, System Software and Programming Languages. Seventh edition.</span></li><li><a href="https://portal.core.edu.au/jnl-ranks/411/">CORE 2020 · A*</a> <span>Computer Software and Distributed Computing. Historical journal ranking, discontinued in 2022.</span></li></ul></details></aside>
       <article class="rs-article"><section><h2 id="problem">The problem</h2><p>A scheduler might appear to improve response time simply because the next run saw lighter traffic. Comparing policies requires giving each one the same sequence of requests and network changes, then checking what the application actually experienced.</p></section>
         <section><h2 id="contribution">My contribution</h2><p>I built iDynamics to replay those inputs on Kubernetes. The framework reconstructs the active service call graph from telemetry, changes delay and bandwidth between nodes, and lets different scheduling policies act on the same observations.</p>
         </section>
@@ -36,7 +37,7 @@
         <section class="rs-source"><h2 id="resources">Paper and resources</h2>
         <p class="rs-paper-title">iDynamics: A Configurable Emulation Framework for Evaluating Microservice Scheduling Policies under Controllable Cloud–Edge Dynamics</p><p><strong>Ming Chen</strong>, Muhammed Tawfiqul Islam, Maria Rodriguez Read, and Rajkumar Buyya</p>
         <p class="rs-evidence">IEEE TSC · 2026 · Early Access</p>
-        <div class="rs-links"><a href="https://doi.org/10.1109/TSC.2026.3735871">Read paper</a><a href="https://arxiv.org/abs/2503.16029">Open preprint</a><a href="https://github.com/Cloudslab/iDynamics">Source code</a></div><div class="rs-back">
+        <div class="rs-links"><a href="/assets/papers/idynamics.pdf" download>Download arXiv PDF</a><a href="https://doi.org/10.1109/TSC.2026.3735871">Read paper</a><a href="https://arxiv.org/abs/2503.16029">Open preprint</a><a href="https://github.com/Cloudslab/iDynamics">Source code</a></div><div class="rs-back">
         <a href="/publications/#idynamics">Publication and citation</a><a href="/#work">More work</a></div>
         </section></article></div></main>
     <footer class="site-footer"><div class="container footer-wrap">

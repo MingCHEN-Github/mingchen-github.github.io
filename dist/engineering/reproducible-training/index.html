@@ -1,29 +1,56 @@
 <!doctype html>
 <html lang="en-AU"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reproducible Transformer training | Ming Chen</title><meta name="description" content="A 197-run assessment study in reproducible Transformer training and software verification.">
-<meta name="theme-color" content="#253eab"><meta property="og:title" content="Reproducible Transformer training | Ming Chen">
-<meta property="og:description" content="A 197-run assessment study in reproducible Transformer training and software verification."><meta property="og:type" content="website">
+<title>Mainrun GPT-style model optimisation | Ming Chen</title><meta name="description" content="Ming Chen’s Mainrun assessment study comparing GPT-style language models under a seven-epoch training budget, with controlled comparisons and CPU and CUDA verification.">
+<meta name="theme-color" content="#253eab"><meta property="og:title" content="Mainrun GPT-style model optimisation | Ming Chen">
+<meta property="og:description" content="Ming Chen’s Mainrun assessment study comparing GPT-style language models under a seven-epoch training budget, with controlled comparisons and CPU and CUDA verification."><meta property="og:type" content="website">
 <meta property="og:image" content="https://mingchen-github.github.io/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/styles.css"><link rel="stylesheet" href="/assets/portfolio.css"><link rel="stylesheet" href="/assets/career.css"><script src="/assets/app.js" defer></script>
+<link rel="stylesheet" href="/assets/styles.css"><link rel="stylesheet" href="/assets/portfolio.css"><link rel="stylesheet" href="/assets/research.css"><script src="/assets/app.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Ming Chen", "url": "https://mingchen-github.github.io", "jobTitle": "Lead Data Scientist", "worksFor": {"@type": "Organization", "name": "CyterX"}, "sameAs": ["https://github.com/MingCHEN-Github", "https://www.linkedin.com/in/ming-chen-6056b4b9/", "https://scholar.google.com.au/citations?user=KGdnd20AAAAJ&hl=en", "https://orcid.org/0000-0002-6120-6630"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The University of Melbourne"}}</script></head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header"><div class="container header-inner">
       <a class="home-brand" href="/" aria-label="Ming Chen homepage"><span class="monogram" aria-hidden="true">mc</span>Ming Chen</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
-      <nav class="nav-links" id="primary-navigation" aria-label="Main navigation"><a href="/#work">Work</a><a href="/experience/" aria-current="page">Experience</a><a href="/publications/">Publications</a><a href="/blog/">Blog</a><a href="/about/">About</a><a href="/cv/" class="cv-nav">CV</a></nav>
-    </div></header><main id="main" class="career-page">
-      <header class="career-hero"><div class="container">
-      <div class="career-back"><a href="/experience/">Experience</a> / Mainrun assessment study</div><h1>Reproducible Transformer training</h1><p>I ran 197 seven-epoch Transformer experiments to compare changes to model architecture and optimisation under a fixed training budget.</p>
+      <nav class="nav-links" id="primary-navigation" aria-label="Main navigation"><a href="/#work" aria-current="page">Work</a><a href="/experience/">Experience</a><a href="/publications/">Publications</a><a href="/blog/">Blog</a><a href="/about/">About</a><a href="/cv/" class="cv-nav">CV</a></nav>
     </div></header>
-      <div class="container career-content career-case"><section id="question"><h2>What changed between two runs?</h2>
-      <p>A change in validation performance can come from the model, the optimiser, the data or the evaluation code. I wanted to be able to trace a difference back to the run that produced it.</p></section>
-      <section id="implementation"><h2>What I built</h2><dl class="career-workstreams"><div><dt>Model</dt><dd>Rotary embeddings, SwiGLU layers, and per-head attention gates. Make architecture changes explicit and comparable.</dd></div><div><dt>Optimization</dt><dd>Separate Muon/AdamW updates with checked parameter routing. Keep the relationship between parameter groups and updates inspectable.</dd></div><div><dt>Experiment control</dt><dd>Fixed protocol, pinned input hashes, typed configuration, and recorded settings. Connect each result to the code and inputs that produced it.</dd></div><div><dt>Verification</dt><dd>Evaluation-invariant tests, gradient checks, and CPU/CUDA comparisons. Find implementation errors and document device-dependent numerical behavior.</dd></div></dl></section>
-      <section id="verification"><h2>What I verified</h2><p>I reproduced the selected CUDA model, optimiser and scheduler states. I also checked gradient transformations and parameter routing, and documented numerical differences when running on a CPU.</p></section>
-      <section id="scope"><h2>Interpreting the results</h2><p>I kept the seed, split and evaluation procedure fixed throughout the assessment. I reused the validation set while developing the model, so the reported comparisons describe those development runs. An estimate of generalisation would need a separate test set.</p>
-      <p><a href="/projects/enbeats/">Related research on forecasting cloud resource demand</a></p></section></div></main>
+    <main id="main" class="research-page">
+      <header class="rs-hero"><div class="container">
+        <nav class="rs-breadcrumb" aria-label="Breadcrumb"><a href="/#work">Work</a><span aria-hidden="true">/</span>ML engineering</nav>
+        <p class="rs-meta">Mainrun technical assessment · September 2026</p>
+        <h1>Optimising a GPT-style model in seven epochs</h1>
+        <p class="rs-intro">I trained decoder-only Transformers to predict the next token in Hacker News titles. Across 197 runs, I varied the optimiser, architecture and batch size while keeping data exposure fixed. The selected recipe reduced the development validation score by 36.48% relative to the local baseline.</p>
+        <nav class="rs-links" aria-label="Mainrun technical reports"><a href="/publications/#reports">Technical reports</a></nav></div></header>
+      <div class="container rs-case-grid">
+        <aside class="rs-facts" aria-label="Experiment details"><dl>
+          <dt>Role</dt><dd>ML engineering assessment</dd>
+          <dt>Data</dt><dd>90,000 training titles<br>10,000 validation titles</dd>
+          <dt>Search</dt><dd>9 campaigns · 197 completed runs, including controls and repeats</dd>
+          <dt>Tools</dt><dd>PyTorch · Python · CUDA</dd>
+        </dl></aside>
+        <article class="rs-article">
+          <section id="question"><h2>Compare models at the same data exposure</h2>
+            <p>I first reproduced the starting model locally. I fixed the dataset, token order, tokenizer, random seed and evaluation procedure, then trained each model from fresh weights. The score adds up the losses for the scored validation tokens and divides by the character count of the full validation text. A lower score means the model assigned more probability to the observed tokens.</p>
+            <figure class="rs-figure"><a href="/assets/figures/mainrun-validation.png" aria-label="Open full-size validation score chart">
+              <img src="/assets/figures/mainrun-validation.png" width="1280" height="760" loading="lazy" alt="Validation scores fall during training. At 8.2 million targets, the baseline reaches 1.7519 and the selected model reaches 1.1128."></a>
+              <figcaption>Each curve connects 23 validation measurements from one run. Both models processed 8,200,192 training targets. Smaller batches gave the selected model 4,004 updates against 1,001 for the baseline, so the 36.48% score reduction compares equal data exposure with different computational costs.</figcaption>
+            </figure>
+          </section>
+          <section id="implementation"><h2>Find which changes survive a controlled comparison</h2>
+            <p>I began with the optimiser, learning-rate schedule and batch size, then tested how model shape and attention affected the result. Some changes depended on the rest of the recipe. For example, a gated feed-forward layer called SwiGLU raised the validation score in one configuration but lowered it after I redistributed model capacity into eight blocks.</p>
+            <p>The most focused test concerned the weight matrix shared by the input token lookup and the output predictions. The two uses contribute separate gradients during training. Holding the rest of the model fixed, I halved the input lookup’s contribution. The final score fell from 1.114502 to 1.112843, an improvement of 0.001659 on this split. This isolates one change within the selected family of models.</p>
+          </section>
+          <section id="verification"><h2>Make the selected run repeatable</h2>
+            <p>I separated model definition, optimiser updates, input preparation and run logging into modules. Saved configurations, input hashes and per-run logs let me trace a score back to the settings that produced it.</p>
+            <p>After the nine campaigns, I trained the selected model again from scratch on CUDA and CPU. CUDA reproduced the checked training trajectory and final model, optimiser and scheduler states exactly. CPU completed the same protocol with a score of 1.114065. These two verification runs are separate from the 197 campaign runs.</p>
+          </section>
+          <section id="scope"><h2>What the score establishes</h2>
+            <p>The experiment identifies a better recipe for this assessment’s fixed development split. Model selection repeatedly used the same validation titles and seed, and the inherited tokenizer had been fitted on titles from both splits. Performance on unseen titles and variation across seeds remain unmeasured.</p>
+          </section>
+        </article>
+      </div>
+    </main>
     <footer class="site-footer"><div class="container footer-wrap">
       <div><a class="footer-name" href="/">Ming Chen</a><span class="footer-place">Melbourne, Australia</span></div>
       <nav aria-label="Contact and profiles"><a href="mailto:winfred1206@gmail.com">Email</a>

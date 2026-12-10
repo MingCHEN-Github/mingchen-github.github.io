@@ -65,29 +65,55 @@ def blog_article(post):
         </main>"""
 
 
+def gallery_content():
+    albums = json.loads((SOURCE / "galleries.json").read_text(encoding="utf-8"))
+    if not albums:
+        return '<p class="gallery-empty">Tennis events, Formula 1, road trips and holidays. The first photo album is still to come.</p>'
+    groups = []
+    for album in albums:
+        photos = ''.join(f'''<figure><a href="{escape(photo["src"])}"><img src="{escape(photo["src"])}"
+                    alt="{escape(photo["alt"])}" width="{int(photo["width"])}" height="{int(photo["height"])}"
+                    loading="lazy"></a><figcaption>{escape(photo["caption"])}</figcaption></figure>''' for photo in album["photos"])
+        groups.append(f'<article><h3>{escape(album["title"])}</h3><div class="album-photos">{photos}</div></article>')
+    return ''.join(groups)
+
+
 def off_duty():
-    return """
-        <main id="main" class="writing-page">
-            <div class="page-hero"><div class="container">
+    return f"""
+        <main id="main" class="writing-page off-duty-page">
+            <header class="page-hero"><div class="container">
                 <h1>Off duty</h1>
-                <p class="lead">A little poetry and nonsense for a coffee break.</p>
-            </div></div>
-            <div class="page-body"><div class="container">
+                <p class="lead">A poem to read aloud, a line worth keeping and a puzzle for the change of ends.</p>
+                <nav class="collection-nav" aria-label="Browse the collection">
+                  <a href="#poetry">Poetry</a><a href="#galleries">Photo galleries</a>
+                  <a href="#sayings">Memes &amp; sayings</a><a href="#puzzles">Puzzles</a>
+                </nav>
+            </div></header>
+            <div class="container collections">
+              <section id="poetry"><h2>Poetry</h2>
                 <figure class="off-duty-poem">
                     <img src="/assets/lear-apulia.gif" width="356" height="161"
-                        alt="Edward Lear’s drawing of twenty identical sons in a line and their father offering a plate of buns.">
+                        alt="Edward Lear’s drawing of twenty sons in a line and their father offering a plate of buns.">
                     <figcaption>
-                        <h2>A limerick by Edward Lear</h2>
+                        <h3>A limerick by Edward Lear</h3>
                         <blockquote><p>There was an Old Man of Apulia,<br>
                             Whose conduct was very peculiar;<br>
                             He fed twenty sons upon nothing but buns,<br>
                             That whimsical Man of Apulia.</p></blockquote>
-                        <p class="writing-source">Verse and drawing from <cite>A Book of Nonsense</cite>,
-                            1894 illustrated edition.
+                        <p class="writing-source">Edward Lear, <cite>A Book of Nonsense</cite>, 1894 illustrated edition.
                             <a href="https://www.gutenberg.org/files/13646/13646-h/13646-h.htm#rhyme1_32">Read the collection</a></p>
                     </figcaption>
-                </figure>
-            </div></div>
+                </figure></section>
+              <section id="galleries"><h2>Photo galleries</h2>{gallery_content()}</section>
+              <section id="sayings"><h2>Memes &amp; sayings</h2>
+                <figure class="saying"><blockquote>“I like work: it fascinates me. I can sit and look at it for hours.”</blockquote>
+                <figcaption>Jerome K. Jerome, <a href="https://www.gutenberg.org/files/308/308-h/308-h.htm"><cite>Three Men in a Boat</cite></a>, chapter XV.</figcaption></figure>
+              </section>
+              <section id="puzzles"><h2>Puzzles</h2><h3>A question for the tennis court</h3>
+                <p>A singles tournament has 31 players and a knockout draw. One player gets a first-round bye. If every scheduled match is played, how many matches does it take to crown the champion?</p>
+                <details class="puzzle-answer"><summary>Reveal the answer</summary><p><strong>30 matches.</strong> Each match eliminates one player. Thirty players have to leave the draw for one champion to remain.</p></details>
+              </section>
+            </div>
         </main>"""
 
 
@@ -116,4 +142,4 @@ def write_writing(write_page, layout):
         write_page(path + "index.html", layout(post["title"], post["summary"], blog_article(post), "blog", contact=False))
         if post.get("legacy_note"):
             write_page("notes/" + post["slug"] + "/index.html", moved_page("/" + path, post["title"], origin))
-    write_page("off-duty/index.html", layout("Off duty", "A coffee-break collection of poetry and nonsense.", off_duty(), "off-duty", contact=False))
+    write_page("off-duty/index.html", layout("Off duty", "Poetry, photo galleries, sayings and puzzles from Ming Chen’s Off duty collection.", off_duty(), "off-duty", contact=False))

@@ -66,3 +66,25 @@
   .rs-case-intro { grid-template-columns: minmax(0,1fr); gap: 1.65rem; }
   .rs-case-intro .rs-figure { max-width: 39rem; }
 }
+
+.rs-entry { display: grid; grid-template-columns: clamp(7rem, 12vw, 10rem) minmax(0, 1fr); gap: clamp(1rem, 2vw, 1.55rem); align-items: start; }
+.rs-entry-content { min-width: 0; }
+.rs-index-figure { margin: .15rem 0 0; }
+.rs-index-figure > a { display: grid; place-items: center; width: 100%; aspect-ratio: 1.55; padding: .35rem; border: 1px solid var(--line); border-radius: .25rem; background: white; cursor: zoom-in; }
+.rs-index-figure img { width: 100%; max-height: 100%; height: 100%; object-fit: contain; }
+.rs-index-figure figcaption { margin-top: .4rem; font-size: .8rem; line-height: 1.4; }
+.rs-rankings { margin-top: .8rem; font-size: .88rem; }
+.rs-rankings summary { cursor: pointer; color: var(--rs-link); }
+.rs-rankings ul { margin: .6rem 0; padding: .2rem 0 .2rem 1.1rem; }
+.rs-rankings li + li { margin-top: .45rem; }
+.rs-rankings li a { color: var(--rs-link); font-weight: 650; text-decoration: underline; }
+.rs-rankings li span { color: var(--muted); }
+.rs-report { margin: 1.3rem 0; }
+.rs-report h4 { font-size: 1.05rem; letter-spacing: 0; }
+.rs-report p { margin: .35rem 0; font-size: 1rem; }
+.rs-report .rs-links { font-size: .94rem; }
+@media (max-width: 850px) {
+  .rs-entry { display: flow-root; }
+  .rs-index-figure { float: right; width: 6.5rem; margin: .1rem 0 .75rem 1rem; }
+  .rs-entry .rs-pub-summary { clear: both; }
+}

@@ -27,40 +27,49 @@
       <div class="court-print" aria-hidden="true"><i></i><b></b></div>
       <div class="portrait-mat"><img fetchpriority="high" src="/assets/ming-chen-tennis.jpg"
         width="353" height="480" alt="Ming Chen holding a racket on a tennis court"></div>
-      <figcaption><a href="https://clouds.cis.unimelb.edu.au/reports/CLOUDS-Lab-AnnualReport2024.pdf#page=17">CLOUDS Lab portrait, 2024</a></figcaption>
     </figure>
     </div></section>
     <section id="work" class="work-section portfolio-section"><div class="container">
       <div class="portfolio-head"><h2>Selected work</h2><a class="section-link" href="/experience/">Full experience</a></div>
       <div class="topic-filters" hidden role="group" aria-label="Filter work by topic"><button type="button" data-filter="all" aria-pressed="true">All work</button><button type="button" data-filter="wearables" aria-pressed="false">Wearables</button><button type="button" data-filter="systems" aria-pressed="false">Cloud systems</button><button type="button" data-filter="ai" aria-pressed="false">AI & data</button><button type="button" data-filter="robotics" aria-pressed="false">Robotics</button></div>
       <span class="sr-only" id="filter-status" role="status"></span>
-      <div class="feature-grid">
-        <article class="work-feature" data-project-area="wearables"><a href="/projects/hope-ring/">
-        <div class="work-image wearables"><div class="hope-art" aria-hidden="true"><span class="hope-device"><i></i></span><div class="signal-path"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div></div>
-        <div class="feature-content"><p class="work-meta">CyterX · In development</p><h3>HOPE Ring</h3>
-        <p class="work-desc">Customising ring firmware, building the dashboard, iOS app and backend, and evaluating fall detection.</p></div></a></article>
-        <article class="work-feature" data-project-area="systems"><a href="/projects/idynamics/">
-        <div class="work-image systems"><div class="figure-art"><img src="/assets/figures/idynamics-framework.webp" width="1700" height="670" alt="Architecture from the iDynamics paper" loading="lazy"></div></div>
-        <div class="feature-content"><p class="work-meta">IEEE TSC · 2026</p><h3>iDynamics</h3>
-        <p class="work-desc">An emulation framework for comparing microservice schedulers under repeatable conditions on a 46-node Kubernetes testbed.</p></div></a></article>
-        <article class="work-feature" data-project-area="robotics ai"><a href="/projects/nao/">
-        <div class="work-image robotics"><img class="robot-photo" src="/assets/figures/nao-prototype.webp" width="546" height="309" alt="A person beside the NAO robot during the prototype demonstration" loading="lazy"></div>
-        <div class="feature-content"><p class="work-meta">IEEE ICAR · 2017</p><h3>Dialect speech for NAO</h3>
-        <p class="work-desc">A speech interface that lets a person trigger robot behaviours with six spoken commands.</p></div></a></article></div><div class="work-index"><article class="index-row" data-project-area="ai">
-        <a href="/projects/agentfair/"><span class="index-kind">Research software</span><h3>AgentFAIR</h3><p>An agent workflow that checks geospatial metadata against FAIR criteria and records the evidence for each assessment.</p></a>
-        </article><article class="index-row" data-project-area="systems">
-        <a href="/projects/trade/"><span class="index-kind">Cloud systems</span><h3>TraDE</h3><p>Placing microservices using the traffic between services and network delay between hosts.</p></a>
-        </article><article class="index-row" data-project-area="systems">
-        <a href="/projects/adascale/"><span class="index-kind">Cloud systems</span><h3>ADASCALE</h3><p>Choosing when to add service replicas and where to place them under changing demand.</p></a>
-        </article><article class="index-row" data-project-area="systems ai">
-        <a href="/projects/enbeats/"><span class="index-kind">Time-series forecasting</span><h3>EN-Beats</h3><p>Forecasting CPU, memory and other cloud resource demands from workload traces.</p></a>
-        </article><article class="index-row" data-project-area="ai">
-        <a href="/engineering/reproducible-training/"><span class="index-kind">ML engineering</span><h3>Transformer training</h3><p>Tracing a model’s training behaviour across 197 controlled seven-epoch experiments.</p></a>
-        </article><article class="index-row" data-project-area="ai">
-        <a href="/experience/#telecom"><span class="index-kind">Industry R&amp;D</span><h3>Telecom network analytics</h3><p>Studying alarm sequences and network-state changes with telecommunications partners at SIAT.</p></a>
-        </article><article class="index-row" data-project-area="robotics">
-        <a href="/experience/#robotics"><span class="index-kind">Systems integration</span><h3>Cloud robotics</h3><p>Connecting robots to a central server to fuse sensor streams into a shared map.</p></a>
-        </article></div>
+      <div class="feature-grid"><article class="work-feature" data-project-area="wearables"><a href="/projects/hope-ring/">
+          <div class="work-image"><div class="hope-art" role="img" aria-label="Illustration of a ring and a motion signal"><span class="hope-device"><i></i></span><div class="signal-path"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div></div>
+          <div class="feature-content"><p class="work-meta">CyterX · In development</p><h3>HOPE Ring</h3>
+          <p class="work-desc">I customise ring firmware, build the dashboard, iOS app and backend, and evaluate fall detection.</p></div></a></article><article class="work-feature" data-project-area="systems"><a href="/projects/idynamics/">
+          <div class="work-image"><img src="/assets/figures/idynamics-framework-thumb.webp" width="1700" height="670" alt="The graph analyzer and networking manager provide changing inputs to a scheduling policy running on Kubernetes." loading="lazy" decoding="async"></div>
+          <div class="feature-content"><p class="work-meta">IEEE TSC · 2026</p><h3>iDynamics</h3>
+          <p class="work-desc">An emulation framework for comparing microservice schedulers under repeatable conditions on a 46-node Kubernetes testbed.</p></div></a></article><article class="work-feature" data-project-area="ai"><a href="/engineering/reproducible-training/">
+          <div class="work-image"><img src="/assets/figures/mainrun-validation.png" width="1280" height="760" alt="Validation scores fall during training. At 8.2 million targets, the baseline reaches 1.7519 and the selected model reaches 1.1128." loading="lazy" decoding="async"></div>
+          <div class="feature-content"><p class="work-meta">Transformer optimisation · 2026</p><h3>Mainrun GPT-style model optimisation</h3>
+          <p class="work-desc">I tested optimiser, batch-size and embedding changes across 197 seven-epoch runs on Hacker News titles. The selected recipe lowered character-normalised validation loss from 1.7519 to 1.1128 on the development split.</p></div></a></article><article class="work-feature" data-project-area="systems"><a href="/projects/trade/">
+          <div class="work-image"><img src="/assets/figures/trade-framework-thumb.webp" width="1660" height="1150" alt="Service traffic and node delays feed the parallel placement mapper in the TraDE framework." loading="lazy" decoding="async"></div>
+          <div class="feature-content"><p class="work-meta">IEEE TPDS · 2026</p><h3>TraDE</h3>
+          <p class="work-desc">A Kubernetes scheduler that uses service traffic and network delay to choose where each microservice should run.</p></div></a></article><article class="work-feature" data-project-area="ai"><a href="/projects/agentfair/">
+          <div class="work-image"><img src="/assets/figures/agentfair-workflow-thumb.webp" width="1700" height="714" alt="Metadata extraction feeds four groups of FAIR evaluators before critic review and reporting." loading="lazy" decoding="async"></div>
+          <div class="feature-content"><p class="work-meta">Preprint · 2026</p><h3>AgentFAIR</h3>
+          <p class="work-desc">An agent workflow that checks geospatial metadata against 13 FAIR criteria and records the evidence behind each assessment.</p></div></a></article><article class="work-feature" data-project-area="systems"><a href="/projects/adascale/">
+          <div class="work-image"><img src="/assets/figures/adascale-controller-thumb.webp" width="1700" height="916" alt="A monitoring loop feeds operation-level demand into the AdaScale service scaler and service placer." loading="lazy" decoding="async"></div>
+          <div class="feature-content"><p class="work-meta">arXiv · 2026</p><h3>AdaScale</h3>
+          <p class="work-desc">A controller that decides how many service replicas to run and where to place them as demand and network delay change.</p></div></a></article><article class="work-feature" data-project-area="systems ai"><a href="/projects/enbeats/">
+          <div class="work-image"><img src="/assets/figures/enbeats-cpu-thumb.webp" width="562" height="454" alt="Observed CPU utilization plotted over time with predictions from EN-Beats, N-BEATS, LSTM and TCN." loading="lazy" decoding="async"></div>
+          <div class="feature-content"><p class="work-meta">IEEE CLOUD · 2023</p><h3>EN-Beats</h3>
+          <p class="work-desc">An ensemble model that forecasts CPU, memory and other resource demands ten minutes ahead using cloud workload traces.</p></div></a></article><article class="work-feature" data-project-area="systems"><a href="/publications/#taxonomy">
+          <div class="work-image"><img src="/assets/figures/taxonomy-dynamics-thumb.webp" width="1600" height="688" alt="Four families of changing conditions surrounding a microservice graph." loading="lazy" decoding="async"></div>
+          <div class="feature-content"><p class="work-meta">arXiv · 2026</p><h3>Adaptive microservice management</h3>
+          <p class="work-desc">A survey of 84 systems and 13 evaluation artefacts, organised by what changes each system detects, how it responds and how it was tested.</p></div></a></article><article class="work-feature" data-project-area="ai"><a href="/experience/#telecom">
+          <div class="work-image"><img src="/assets/figures/dcsa-workflow-thumb.webp" width="978" height="688" alt="Workflow from raw alarms to clustering, association mining and rule evaluation." loading="lazy" decoding="async"></div>
+          <div class="feature-content"><p class="work-meta">SIAT · Industry R&amp;D</p><h3>Telecom network analytics</h3>
+          <p class="work-desc">At SIAT, I worked with telecommunications partners on alarm prediction and changes in core-network state.</p></div></a></article><article class="work-feature" data-project-area="ai"><a href="/publications/#topic-finance">
+          <div class="work-image"><img src="/assets/figures/gan-pipeline-thumb.webp" width="1600" height="849" alt="Diagram combining hybrid encoding, a constrained GAN and a vote across classifiers." loading="lazy" decoding="async"></div>
+          <div class="feature-content"><p class="work-meta">SIAT · Industry R&amp;D</p><h3>Financial risk modelling</h3>
+          <p class="work-desc">Two industry studies examined fraud detection with sparse labels and financial behaviour prediction with imbalanced data.</p></div></a></article><article class="work-feature" data-project-area="robotics"><a href="/experience/#robotics">
+          <div class="work-image"><img src="/assets/figures/cloud-robotics-workflow.svg" width="560" height="248" alt="Workflow diagram showing two robots sending observations to a shared mapping server." loading="lazy" decoding="async"></div>
+          <div class="feature-content"><p class="work-meta">SIAT · Systems integration</p><h3>Cloud robotics</h3>
+          <p class="work-desc">I connected multiple ROS robots to a central server that fused their sensor observations into a shared map.</p></div></a></article><article class="work-feature" data-project-area="robotics ai"><a href="/projects/nao/">
+          <div class="work-image"><img src="/assets/figures/nao-prototype-thumb.webp" width="546" height="309" alt="Demonstration of the NAO humanoid robot standing on a table beside the experimenter." loading="lazy" decoding="async"></div>
+          <div class="feature-content"><p class="work-meta">IEEE ICAR · 2017</p><h3>Dialect speech for NAO</h3>
+          <p class="work-desc">A speech interface that lets a person trigger robot behaviours with six spoken commands.</p></div></a></article></div>
     <aside class="partner-strip"><div><h3>Industry project supervision</h3>
       <p>I’ve supervised 10 University of Melbourne projects involving about 50 postgraduate students, with partners including AURIN, John Holland and Lithodat.</p></div>
       <a class="section-link" href="/experience/#partners">Explore the collaborations</a></aside>

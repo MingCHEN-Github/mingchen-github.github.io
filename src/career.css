@@ -62,3 +62,48 @@
 .career-citation pre { padding:.9rem; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--paper,#f3f4f6); }
 .career-citation button { padding:.3rem .7rem; border:1px solid var(--line,#ccd7d5); background:white; color:var(--ink,#151b24); border-radius:.3rem; }
 @media print { .career-citation {display:none;} }
+.career-teaching article > a {display:inline-block;margin-top:.6rem;font-size:.93rem;}
+.academic-cv {background:#fcfcfa;}
+.academic-wrap {margin-inline:auto;padding-block:clamp(2.3rem,5vw,4.8rem) 5rem;}
+.academic-mast {padding-bottom:2rem;border-bottom:2px solid var(--ink,#151b24);}
+.academic-mast h1,.academic-sections h2,.academic-entry h3,.academic-contents h2 {font-family:Georgia,'Times New Roman',serif;}
+.academic-mast h1 {font-size:clamp(2.9rem,7vw,5.25rem);font-weight:500;line-height:1.08;margin:.5rem 0 .7rem;letter-spacing:-.045em;}
+.academic-kicker {font-size:.88rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent,#253eab);font-weight:650;}
+.academic-affiliation {font-size:clamp(1.1rem,2vw,1.3rem);font-weight:550;}
+.academic-mast p + p {margin-top:.35rem;}
+.academic-document {display:grid;grid-template-columns:minmax(10.5rem,.52fr) minmax(0,1.7fr);gap:clamp(1.5rem,4.5vw,4.8rem);}
+.academic-contents {align-self:start;position:sticky;top:6rem;padding-top:1.65rem;}
+.academic-contents h2 {font-size:1.3rem;margin:0 0 .8rem;}
+.academic-contents .career-jumps {display:grid;margin:0;gap:.3rem;font-size:.93rem;}
+.academic-contents .career-jumps a {width:fit-content;text-decoration:none;}
+.academic-contents a:hover {text-decoration:underline;}
+.academic-sections {min-width:0;}
+.academic-sections section {padding:1.8rem 0;border-bottom:1px solid var(--line,#d8dce1);}
+.academic-sections h2 {font-size:clamp(1.65rem,3vw,2.15rem);font-weight:550;line-height:1.2;margin:0 0 1.05rem;letter-spacing:-.025em;}
+.academic-sections p {margin:0;}
+.academic-sections p+p {margin-top:.45rem;}
+.academic-entry + .academic-entry {margin-top:1.25rem;}
+.academic-entry-head {display:flex;align-items:baseline;justify-content:space-between;gap:1rem;}
+.academic-entry-head h3 {font-size:1.23rem;line-height:1.25;margin:0;}
+.academic-entry-head span,.academic-institution,.academic-venue {color:var(--muted,#505c67);font-size:.94rem;}
+.academic-entry-head span {flex-shrink:0;}
+.academic-sections .academic-institution {margin:.23rem 0 .45rem;}
+.academic-list {margin:1rem 0 0;}
+.academic-list div {display:grid;grid-template-columns:minmax(7.5rem,.44fr) minmax(0,1.56fr);gap:.3rem 1rem;padding:.5rem 0;border-top:1px solid var(--line,#d8dce1);}
+.academic-list dt {font-weight:650;}
+.academic-list dd {margin:0;}
+.academic-sections ul,.academic-sections ol {padding-left:1.35rem;}
+.academic-sections li+li {margin-top:.75rem;}
+.academic-group {margin:1.25rem 0 .45rem;font-size:1.08rem;}
+.academic-papers {margin:.5rem 0 1.2rem;}
+.academic-sections .academic-venue {margin-top:.2rem;font-style:italic;}
+.academic-cv .career-citation {display:flex;flex-wrap:wrap;column-gap:1rem;align-items:baseline;}
+.academic-cv .career-citation details[open] {width:100%;}
+.academic-sections .career-teaching {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.4rem;margin-top:.8rem;}
+.academic-sections .career-teaching h3 {font-size:1.06rem;}
+.academic-sections .academic-awards {padding:0;list-style:none;}
+.academic-awards li {display:grid;grid-template-columns:3.4rem 1fr;gap:.5rem;}
+.academic-awards time {color:var(--muted,#505c67);font-variant-numeric:tabular-nums;}
+@media(max-width:830px) {.academic-document {display:block;}.academic-contents {position:static;padding-bottom:1rem;border-bottom:1px solid var(--line,#d8dce1);}.academic-contents .career-jumps {display:flex;gap:.35rem 1.1rem;}}
+@media(max-width:600px) {.academic-entry-head {display:block;}.academic-entry-head span {display:block;margin-top:.2rem;}.academic-list div,.academic-sections .career-teaching {grid-template-columns:1fr;}}
+@media print {.academic-mast .career-actions,.academic-contents,.academic-cv .career-citation {display:none;}.academic-wrap {width:100%;padding:0;}.academic-document {display:block;}.academic-mast {padding-bottom:1rem;}.academic-mast h1 {font-size:26pt;}.academic-sections section {padding:.6rem 0;}.academic-sections h2 {font-size:16pt;break-after:avoid;}.academic-entry,.academic-papers li,.academic-awards li {break-inside:avoid;}.academic-sections .career-teaching {display:block;}.academic-sections .career-teaching article {break-inside:avoid;}.academic-sections li+li {margin-top:.35rem;}}

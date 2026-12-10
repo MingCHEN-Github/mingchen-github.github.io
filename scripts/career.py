@@ -1,5 +1,6 @@
-"""Professional experience, HOPE Ring, training study and web CV pages."""
+"""Professional experience, HOPE Ring and academic curriculum vitae."""
 from html import escape
+import re
 
 
 def link(url, label):
@@ -22,6 +23,7 @@ def role_listing(data, expanded=False):
     related = {
         'wearables': ('/projects/hope-ring/', 'HOPE Ring development'),
         'supervision': ('#partners', 'Supervised partner projects'),
+        'monash': ('#teaching', 'Mathematics teaching and unit handbooks'),
         'phd': ('/projects/idynamics/', 'Inside the iDynamics testbed'),
         'telecom': ('/publications/', 'Telecom and finance papers'),
         'robotics': ('/publications/', 'Robotics paper'),
@@ -39,11 +41,13 @@ def role_listing(data, expanded=False):
 
 
 def teaching_listing(data):
-    return '<div class="career-teaching">' + ''.join(
-        f'''<article><p class="career-meta">{escape(item['date'])}</p><h3>{escape(item['course'])}</h3>
-          <p>{escape(item['role'])} · {escape(item['institution'])}</p><p>{escape(item['summary'])}</p></article>'''
-        for item in data['teaching']
-    ) + '</div>'
+    cards = []
+    for item in data['teaching']:
+        title = ' '.join(part for part in (item.get('code'),item['course']) if part)
+        handbook = link(item['url'], 'Monash unit handbook') if item.get('url') else ''
+        cards.append(f'''<article><p class="career-meta">{escape(item['date'])}</p><h3>{escape(title)}</h3>
+          <p>{escape(item['role'])} · {escape(item['institution'])}</p><p>{escape(item['summary'])}</p>{handbook}</article>''')
+    return '<div class="career-teaching">' + ''.join(cards) + '</div>'
 
 
 def experience(data):
@@ -57,8 +61,8 @@ def experience(data):
     return f'''<main id="main" class="career-page">
       {hero('Experience', 'At CyterX I lead data science for HOPE Ring. Earlier, I designed cloud scheduling methods at the University of Melbourne and built telecom analytics and multi-robot systems in Shenzhen.', nav)}
       <div class="container career-content"><section id="career"><h2>Career timeline</h2>{role_listing(data, True)}</section>
-      <aside class="career-aside"><h3>Reproducible Transformer training</h3>
-        <p>An engineering study across 197 runs, with checks on configuration, gradients and numerical reproducibility.</p>
+      <aside class="career-aside"><h3>Mainrun · Language-model training</h3>
+        <p>Across 197 seven-epoch experiments on Hacker News titles, I tested changes to a GPT-style language model and reproduced the selected CUDA run. The study documents the training recipe and the limits of a reused validation set.</p>
         {link('/engineering/reproducible-training/', 'Read the training study')}</aside>
       <section id="partners"><h2>Industry projects I supervised</h2>
         <p class="career-intro">At the University of Melbourne, I helped master’s teams and their partners agree on a question, test candidate methods and hand over a prototype. These are five of the partnerships behind the ten projects.</p>
@@ -87,67 +91,82 @@ def hope():
       </div></main>'''
 
 
-def training(data):
-    study = data['engineering_study']
-    parts = ''.join(f'<div><dt>{escape(name)}</dt><dd>{escape(method)} {escape(purpose)}</dd></div>'
-                    for name,method,purpose in study['components'])
-    return f'''<main id="main" class="career-page">
-      {hero(study['title'], 'I ran 197 seven-epoch Transformer experiments to compare changes to model architecture and optimisation under a fixed training budget.', back='<div class="career-back">'+link('/experience/','Experience')+' / Mainrun assessment study</div>')}
-      <div class="container career-content career-case"><section id="question"><h2>What changed between two runs?</h2>
-      <p>A change in validation performance can come from the model, the optimiser, the data or the evaluation code. I wanted to be able to trace a difference back to the run that produced it.</p></section>
-      <section id="implementation"><h2>What I built</h2><dl class="career-workstreams">{parts}</dl></section>
-      <section id="verification"><h2>What I verified</h2><p>I reproduced the selected CUDA model, optimiser and scheduler states. I also checked gradient transformations and parameter routing, and documented numerical differences when running on a CPU.</p></section>
-      <section id="scope"><h2>Interpreting the results</h2><p>I kept the seed, split and evaluation procedure fixed throughout the assessment. I reused the validation set while developing the model, so the reported comparisons describe those development runs. An estimate of generalisation would need a separate test set.</p>
-      <p>{link('/projects/enbeats/', 'Related research on forecasting cloud resource demand')}</p></section></div></main>'''
-
-
-def selected_papers(data):
-    result = list(data['projects']) + list(data['additional_preprints'])
-    return [item for item in result if item.get('paper_title') and item.get('paper')]
-
-
-def cv_publication(item):
-    citation_id = 'cite-' + item['id']
-    code = link(item['code'], 'Public code') if item.get('code') else ''
-    citation = ''
-    if item.get('bibtex'):
-        citation = f'''<details><summary>BibTeX</summary>
-            <pre id="{escape(citation_id)}">{escape(item['bibtex'])}</pre>
-            <button type="button" data-copy-citation="{escape(citation_id)}" aria-label="Copy BibTeX for {escape(item['name'])}">Copy citation</button></details>'''
-    return f'''<li>{link(item['paper'],item['paper_title'])}<br>{escape(item['authors'])}<br>
-        <span class="career-meta">{escape(item['venue'])}</span>
-        <div class="career-citation">{code}{citation}</div></li>'''
-
-
-def cv(data):
-    papers = ''.join(cv_publication(item) for item in selected_papers(data))
-    thesis = data['thesis']
-    awards = ''.join(f'<li>{escape(item["year"])} · {escape(item["title"])} · {escape(item["context"])}</li>' for item in data['recognition'])
-    profiles = ' · '.join(link(data[key],name) for key,name in [('github','GitHub'),('linkedin','LinkedIn'),('scholar','Google Scholar'),('orcid','ORCID')])
-    partners = ''.join(f'<li><strong>{escape(item["partner"])}</strong> · {escape(item["summary"])}</li>' for item in data['collaborations'])
-    actions = '<div class="career-actions"><a class="button button-primary" href="/downloads/ming-chen-cv.pdf" download>Download CV (PDF)</a><button type="button" class="button" data-print>Print CV</button></div>'
-    return f'''<main id="main" class="career-page career-cv">
-        {hero('Ming Chen, PhD', 'Lead Data Scientist at CyterX · Melbourne, Australia', actions, '<p class="career-meta">Curriculum vitae</p>')}
-        <div class="container career-content"><section><h2>Profile</h2><p>{escape(data['research_profile'])}</p>
-        <p>{link('mailto:'+data['email'],data['email'])}<br>{profiles}</p></section>
-        <section><h2>Experience</h2>{role_listing(data)}</section>
-        <section><h2>Education</h2><h3>PhD in Engineering and IT (Computer Science)</h3><p>The University of Melbourne · March 2022–April 2026</p>
-        <p><em>{link(thesis['url'], thesis['title'])}.</em> Supervised by Rajkumar Buyya, Maria Rodriguez Read and Muhammed Tawfiqul Islam.</p>
-        <h3>BEng (Hons) in Intelligence Science and Technology</h3><p>Hunan University · September 2012–June 2016 · Outstanding Undergraduate Thesis</p></section>
-        <section><h2>Selected publications and preprints</h2><ul class="career-paper-list">{papers}</ul><p>{link('/publications/', 'All publications and research summaries')}</p></section>
-        <section><h2>Industry supervision</h2><ul>{partners}</ul></section><section><h2>Teaching</h2>{teaching_listing(data)}</section>
-        <section><h2>Selected engineering study</h2><h3>{link('/engineering/reproducible-training/', 'Reproducible Transformer training')}</h3><p>Completed 197 seven-epoch experiments with pinned inputs, configuration validation and CPU/CUDA numerical checks.</p></section>
-        <section><h2>Technical skills</h2><p><strong>Programming and platforms</strong> · Python, Swift, Java, C/C++, MATLAB, Linux, Docker, Kubernetes, ROS.</p>
-        <p><strong>Data and research</strong> · Wearable sensing, time-series forecasting, PyTorch, telemetry analysis, ensemble learning, LLM workflows and reproducible experiments.</p></section>
-        <section><h2>Selected recognition</h2><ul>{awards}</ul></section></div></main>'''
-
-
 def write_career(write_page, layout, data):
     pages = [
         ('experience', 'Experience', 'Ming Chen’s work in wearable sensing, cloud systems, robotics and industry data science, with teaching and supervised partner projects.', experience(data), 'experience'),
         ('projects/hope-ring', 'HOPE Ring', 'Ming Chen’s development work at CyterX across ring firmware, sensor capture, fall detection, the iOS app and backend services.', hope(), 'experience'),
-        ('engineering/reproducible-training', 'Reproducible Transformer training', 'A 197-run assessment study in reproducible Transformer training and software verification.', training(data), 'experience'),
-        ('cv', 'Curriculum vitae', 'Ming Chen’s professional and research experience, education, publications and teaching. Read the CV online or download the PDF.', cv(data), 'cv'),
+        ('cv', 'Academic curriculum vitae', 'Ming Chen’s professional and research experience, education, publications and teaching. Read the CV online or download the PDF.', cv(data), 'cv'),
     ]
     for path, title, description, body, active in pages:
         write_page(path + '/index.html', layout(title, description, body, active, contact=active != 'cv'))
+
+
+def publication_groups(data):
+    papers = {item['id']:item for item in data['projects'] + data['additional_preprints'] + data['earlier_publications']}
+    return [(name,[papers[key] for key in keys]) for name,keys in (
+        ('Journal articles',('idynamics','trade')),
+        ('Conference papers and proceedings chapters',('enbeats','lbnn','dcsa','spfd','gan','nao')),
+        ('Preprints',('adascale','agentfair','taxonomy')))]
+
+
+def venue_line(item):
+    """Compose the citation from the publisher's verified BibTeX record."""
+    fields = dict((key.lower(),value) for key,value in re.findall(r'\b(\w+)\s*=\s*\{([^{}]*)\}',item['bibtex']))
+    if item['status']=='Preprint':
+        return 'arXiv:'+fields['eprint']+' ('+item['year']+')'
+    venue = fields.get('journal') or fields['booktitle']
+    if 'volume' in fields:
+        venue += ', '+fields['volume']+('('+fields['number']+')' if 'number' in fields else '')
+    if 'pages' in fields:
+        venue += ', pp. '+fields['pages']
+    if item['year'] not in venue:
+        venue += ' ('+item['year']+')'
+    if item['status']=='Early Access':
+        venue += ' · Early Access'
+    return venue
+
+
+def cv_publication(item):
+    citation_id = 'cite-' + item['id']
+    pdf = item.get('local_pdf') or item.get('pdf')
+    resources = [(pdf,item['download_label'])] if pdf else []
+    if item.get('code'): resources.append((item['code'],'Public code'))
+    links = ' · '.join(link(*ref) for ref in resources)
+    authors = escape(item['authors']).replace('Ming Chen','<strong>Ming Chen</strong>')
+    return f'''<li><p>{authors}. {link(item['paper'],item['paper_title'])}.</p>
+        <p class="academic-venue">{escape(venue_line(item))}.</p><div class="career-citation">{links}
+        <details><summary>BibTeX</summary><pre id="{escape(citation_id)}">{escape(item['bibtex'])}</pre>
+        <button type="button" data-copy-citation="{escape(citation_id)}" aria-label="Copy BibTeX for {escape(item['name'])}">Copy citation</button></details></div></li>'''
+
+
+def cv_entry(item, extra=''):
+    desc=''.join(f'<p>{escape(text)}</p>' for text in item['cv_points'])
+    return f'''<article class="academic-entry" id="{escape(item['id']) if 'id' in item else 'degree-'+('phd' if item['role'].startswith('PhD') else 'beng')}">
+      <div class="academic-entry-head"><h3>{escape(item['role'])}</h3><span>{escape(item['date'])}</span></div>
+      <p class="academic-institution">{escape(item['organization'])}</p>{extra}{desc}</article>'''
+
+
+def paired_list(rows):
+    return '<dl class="academic-list">'+''.join('<div><dt>'+escape(k)+'</dt><dd>'+escape(v)+'</dd></div>' for k,v in rows)+'</dl>'
+
+
+def cv(data):
+    ac=data['academic_cv']; thesis=data['thesis']; roles={r['id']:r for r in data['experience']}
+    profile_links=' · '.join(link(data[key],name) for key,name in [('github','GitHub'),('linkedin','LinkedIn'),('scholar','Google Scholar'),('orcid','ORCID')])
+    thesis_links=link(thesis['url'],thesis['title'])+' · '+link(thesis.get('local_pdf',thesis['pdf']),'Thesis PDF')
+    education=cv_entry(ac['education'][0],'<p><em>'+thesis_links+'</em></p>')+cv_entry(ac['education'][1])
+    appointments=cv_entry(roles['supervision'])+cv_entry(roles['monash'])
+    research=''.join(cv_entry(roles[k]) for k in ('wearables','phd','telecom','robotics'))
+    bibliography=''.join('<h3 class="academic-group">'+escape(title)+'</h3><ol class="academic-papers">'+''.join(cv_publication(item) for item in rows)+'</ol>' for title,rows in publication_groups(data))
+    reports=''.join('<li><strong>'+escape(report['title'])+'</strong> · '+escape(report['date'])+' · '+escape(str(report['pages']))+' pages. '+escape(report['summary'])+' '+(link(report['local_pdf'],'Report PDF') if report.get('local_pdf') else '')+'</li>' for report in data.get('reports',[]))
+    outputs=''.join(f'<li><strong>{link(url,title)}</strong> · {escape(subject)}. {escape(desc)}</li>' for title,subject,desc,url in ac['research_outputs'])
+    partners=''.join(f'<li><strong>{escape(item["partner"])}</strong> · {escape(item["summary"])}</li>' for item in data['collaborations'])
+    awards=''.join(f'<li><time>{escape(a["year"])}</time> <span>{escape(a["title"])} · {escape(a["context"])}</span></li>' for a in ac['awards'])
+    sections=[('profile','Academic profile',f"<p>{escape(ac['profile'])}</p>"+paired_list(ac['interests'])),('education','Education',education),('appointments','Academic appointments',appointments),('research-experience','Research and professional experience',research),('publications','Publications and preprints',bibliography),('reports','Technical reports','<p>Ming Chen. <em>'+link('/engineering/reproducible-training/',data['reports'][0]['paper_title'])+'</em>.</p><ol class="academic-reports">'+reports+'</ol>'),('systems','Selected research and engineering contributions','<ul>'+outputs+'</ul>'),('supervision-projects','Industry supervision and collaboration','<p>Master of Data Science, University of Melbourne · 10 industry-partner projects across approximately 50 students.</p><ul>'+partners+'</ul>'),('teaching','Teaching portfolio','<p>'+escape(ac['teaching_approach'])+'</p>'+teaching_listing(data)),('translation','Research translation','<p>'+escape(ac['translation'])+'</p>'),('skills','Technical skills',paired_list(ac['skills'])+'<p>'+escape(ac['languages'])+'</p>'),('recognition','Awards and recognition','<ul class="academic-awards">'+awards+'</ul>')]
+    index = jump_links([(key,title) for key,title,_ in sections])
+    body=''.join(f'<section id="{key}"><h2>{escape(title)}</h2>{content}</section>' for key,title,content in sections)
+    return f'''<main id="main" class="career-page academic-cv"><div class="container academic-wrap">
+      <header class="academic-mast"><p class="academic-kicker">Academic curriculum vitae</p><h1>Ming Chen, PhD</h1>
+      <p class="academic-affiliation">Lead Data Scientist, CyterX · PhD, University of Melbourne</p><p>Melbourne, Australia · {link('mailto:'+data['email'],data['email'])}</p>
+      <p>{profile_links}</p><div class="career-actions"><a class="button button-primary" href="/downloads/ming-chen-cv.pdf" download>Download academic CV (PDF)</a><button class="button" data-print type="button">Print CV</button></div></header>
+      <div class="academic-document"><div class="academic-contents"><h2>Contents</h2>{index}</div><div class="academic-sections">{body}</div></div></div></main>'''

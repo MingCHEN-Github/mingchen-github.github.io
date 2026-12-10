@@ -11,7 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 OUT = ROOT / "dist"
 DATA = json.loads((SRC / "content.json").read_text())
-PROFILE_SOURCE = "https://clouds.cis.unimelb.edu.au/reports/CLOUDS-Lab-AnnualReport2024.pdf#page=17"
 DESCRIPTION = "Ming Chen leads data science for HOPE Ring at CyterX and researches cloud systems, applied machine learning and robotics in Melbourne."
 NAV = [
     ("work", "/#work", "Work"), ("experience", "/experience/", "Experience"),
@@ -84,12 +83,11 @@ def layout(title, description, body, active="", contact=True):
 
 
 def poster():
-    return f"""
+    return """
     <figure class="portrait-poster">
       <div class="court-print" aria-hidden="true"><i></i><b></b></div>
       <div class="portrait-mat"><img fetchpriority="high" src="/assets/ming-chen-tennis.jpg"
         width="353" height="480" alt="Ming Chen holding a racket on a tennis court"></div>
-      <figcaption><a href="{PROFILE_SOURCE}">CLOUDS Lab portrait, 2024</a></figcaption>
     </figure>"""
 
 
@@ -107,39 +105,51 @@ def hero():
 
 
 def featured_work():
-    entries = [
-        ("wearables", "/projects/hope-ring/", "CyterX · In development", "HOPE Ring",
-         "Customising ring firmware, building the dashboard, iOS app and backend, and evaluating fall detection.",
-         '<div class="hope-art" aria-hidden="true"><span class="hope-device"><i></i></span><div class="signal-path"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>'),
-        ("systems", "/projects/idynamics/", "IEEE TSC · 2026", "iDynamics",
-         "An emulation framework for comparing microservice schedulers under repeatable conditions on a 46-node Kubernetes testbed.",
-         '<div class="figure-art"><img src="/assets/figures/idynamics-framework.webp" width="1700" height="670" alt="Architecture from the iDynamics paper" loading="lazy"></div>'),
-        ("robotics ai", "/projects/nao/", "IEEE ICAR · 2017", "Dialect speech for NAO",
-         "A speech interface that lets a person trigger robot behaviours with six spoken commands.",
-         '<img class="robot-photo" src="/assets/figures/nao-prototype.webp" width="546" height="309" alt="A person beside the NAO robot during the prototype demonstration" loading="lazy">')
-    ]
-    return ''.join(f"""
-        <article class="work-feature" data-project-area="{topics}"><a href="{url}">
-        <div class="work-image {topics.split()[0]}">{art}</div>
-        <div class="feature-content"><p class="work-meta">{esc(meta)}</p><h3>{esc(title)}</h3>
-        <p class="work-desc">{esc(desc)}</p></div></a></article>"""
-        for topics, url, meta, title, desc, art in entries)
+    from mainrun import MAINRUN_CARD
 
+    papers = {paper['id']: paper for key in ('projects', 'additional_preprints', 'earlier_publications')
+              for paper in DATA[key]}
 
-def work_index():
-    entries = [
-        ("ai", "AgentFAIR", "Research software", "An agent workflow that checks geospatial metadata against FAIR criteria and records the evidence for each assessment.", "/projects/agentfair/"),
-        ("systems", "TraDE", "Cloud systems", "Placing microservices using the traffic between services and network delay between hosts.", "/projects/trade/"),
-        ("systems", "ADASCALE", "Cloud systems", "Choosing when to add service replicas and where to place them under changing demand.", "/projects/adascale/"),
-        ("systems ai", "EN-Beats", "Time-series forecasting", "Forecasting CPU, memory and other cloud resource demands from workload traces.", "/projects/enbeats/"),
-        ("ai", "Transformer training", "ML engineering", "Tracing a model’s training behaviour across 197 controlled seven-epoch experiments.", "/engineering/reproducible-training/"),
-        ("ai", "Telecom network analytics", "Industry R&D", "Studying alarm sequences and network-state changes with telecommunications partners at SIAT.", "/experience/#telecom"),
-        ("robotics", "Cloud robotics", "Systems integration", "Connecting robots to a central server to fuse sensor streams into a shared map.", "/experience/#robotics"),
+    def paper_card(key, topics, title, description, url=None, meta=None):
+        paper = papers[key]
+        filename, width, height, alt = paper['figure'][:4]
+        return dict(area=topics, url=url or paper['case_url'], meta=meta or paper['venue'],
+                    title=title, summary=description, image=paper.get('thumbnail', '/assets/figures/' + filename),
+                    width=width, height=height, alt=alt)
+
+    hope_art = ('<div class="hope-art" role="img" aria-label="Illustration of a ring and a motion signal">'
+                '<span class="hope-device"><i></i></span><div class="signal-path">'
+                + '<b></b>' * 15 + '</div></div>')
+    cards = [
+        dict(area='wearables', url='/projects/hope-ring/', meta='CyterX · In development', title='HOPE Ring',
+             summary='I customise ring firmware, build the dashboard, iOS app and backend, and evaluate fall detection.', art=hope_art),
+        paper_card('idynamics', 'systems', 'iDynamics', 'An emulation framework for comparing microservice schedulers under repeatable conditions on a 46-node Kubernetes testbed.'),
+        MAINRUN_CARD,
+        paper_card('trade', 'systems', 'TraDE', 'A Kubernetes scheduler that uses service traffic and network delay to choose where each microservice should run.'),
+        paper_card('agentfair', 'ai', 'AgentFAIR', 'An agent workflow that checks geospatial metadata against 13 FAIR criteria and records the evidence behind each assessment.'),
+        paper_card('adascale', 'systems', 'AdaScale', 'A controller that decides how many service replicas to run and where to place them as demand and network delay change.'),
+        paper_card('enbeats', 'systems ai', 'EN-Beats', 'An ensemble model that forecasts CPU, memory and other resource demands ten minutes ahead using cloud workload traces.'),
+        paper_card('taxonomy', 'systems', 'Adaptive microservice management', 'A survey of 84 systems and 13 evaluation artefacts, organised by what changes each system detects, how it responds and how it was tested.', '/publications/#taxonomy'),
+        paper_card('dcsa', 'ai', 'Telecom network analytics', 'At SIAT, I worked with telecommunications partners on alarm prediction and changes in core-network state.', '/experience/#telecom', 'SIAT · Industry R&D'),
+        paper_card('gan', 'ai', 'Financial risk modelling', 'Two industry studies examined fraud detection with sparse labels and financial behaviour prediction with imbalanced data.', '/publications/#topic-finance', 'SIAT · Industry R&D'),
+        dict(area='robotics', title='Cloud robotics', meta='SIAT · Systems integration', url='/experience/#robotics',
+             summary='I connected multiple ROS robots to a central server that fused their sensor observations into a shared map.',
+             image='/assets/figures/cloud-robotics-workflow.svg', width=560, height=248,
+             alt='Workflow diagram showing two robots sending observations to a shared mapping server.'),
+        paper_card('nao', 'robotics ai', 'Dialect speech for NAO', 'A speech interface that lets a person trigger robot behaviours with six spoken commands.'),
     ]
-    rows = ''.join(f"""<article class="index-row" data-project-area="{topics}">
-        <a href="{url}"><span class="index-kind">{esc(kind)}</span><h3>{esc(title)}</h3><p>{esc(desc)}</p></a>
-        </article>""" for topics, title, kind, desc, url in entries)
-    return f'<div class="work-index">{rows}</div>'
+    items = []
+    for card in cards:
+        if 'art' in card:
+            media = card['art']
+        else:
+            media = (f'<img src="{esc(card["image"])}" width="{card["width"]}" height="{card["height"]}" '
+                     f'alt="{esc(card["alt"])}" loading="lazy" decoding="async">')
+        items.append(f'''<article class="work-feature" data-project-area="{esc(card['area'])}"><a href="{esc(card['url'])}">
+          <div class="work-image">{media}</div>
+          <div class="feature-content"><p class="work-meta">{esc(card['meta'])}</p><h3>{esc(card['title'])}</h3>
+          <p class="work-desc">{esc(card['summary'])}</p></div></a></article>''')
+    return ''.join(items)
 
 
 def home():
@@ -149,7 +159,7 @@ def home():
       <div class="portfolio-head"><h2>Selected work</h2><a class="section-link" href="/experience/">Full experience</a></div>
       <div class="topic-filters" hidden role="group" aria-label="Filter work by topic">{filters}</div>
       <span class="sr-only" id="filter-status" role="status"></span>
-      <div class="feature-grid">{featured_work()}</div>{work_index()}
+      <div class="feature-grid">{featured_work()}</div>
     <aside class="partner-strip"><div><h3>Industry project supervision</h3>
       <p>I’ve supervised 10 University of Melbourne projects involving about 50 postgraduate students, with partners including AURIN, John Holland and Lithodat.</p></div>
       <a class="section-link" href="/experience/#partners">Explore the collaborations</a></aside>
@@ -178,12 +188,13 @@ def about():
     <p><a href="/experience/">Career, teaching and collaborations</a></p>
     <h2>Education</h2><dl class="degrees"><dt>PhD in Engineering and IT (Computer Science)</dt><dd>University of Melbourne · 2022–2026</dd><dt>BEng (Hons) in Intelligence Science and Technology</dt><dd>Hunan University · 2012–2016</dd></dl>
     <h2>Selected recognition</h2><ul class="honours">{recognitions}</ul>
-    <h2>Outside work</h2><p>I enjoy tennis, table tennis, pool and running. There’s a small <a href="/off-duty/">Off duty collection</a> here for lighter reading.</p>
+    <h2>Outside work</h2><p>I enjoy tennis, table tennis, pool and running. There’s an <a href="/off-duty/">Off duty collection</a> for poetry, photography and puzzles.</p>
     </article></div></main>""", "about")
 
 
 def build(target):
     from career import write_career
+    from mainrun import mainrun_page
     from research import write_research
     from writing import write_writing
 
@@ -213,6 +224,7 @@ def build(target):
     write_page("about/index.html", about())
     write_research(write_page, layout, DATA)
     write_career(write_page, layout, DATA)
+    write_page("engineering/reproducible-training/index.html", mainrun_page(layout))
     write_writing(write_page, layout)
     write_page("404.html", layout("Page not found", "Find your way back to Ming Chen’s portfolio.", """
         <main id="main"><section class="page-hero"><div class="container"><p class="eyebrow">404</p><h1>Page not found.</h1>

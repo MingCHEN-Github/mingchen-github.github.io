@@ -59,7 +59,29 @@
       ],
       "featured_text": "A 46-node Kubernetes testbed makes changing workloads and network conditions repeatable across scheduling policies.",
       "bibtex": "@article{chen2026idynamics, title={iDynamics: A Configurable Emulation Framework for Evaluating Microservice Scheduling Policies under Controllable Cloud–Edge Dynamics}, ISSN={2372-0204}, url={http://dx.doi.org/10.1109/TSC.2026.3735871}, DOI={10.1109/tsc.2026.3735871}, journal={IEEE Transactions on Services Computing}, publisher={Institute of Electrical and Electronics Engineers (IEEE)}, author={Chen, Ming and Islam, Muhammed Tawfiqul and Read, Maria Rodriguez and Buyya, Rajkumar}, year={2026}, pages={1–17} }",
-      "case_url": "/projects/idynamics/"
+      "case_url": "/projects/idynamics/",
+      "figure_label": "Scheduling testbed",
+      "figure_page": 5,
+      "local_pdf": "/assets/papers/idynamics.pdf",
+      "download_label": "Download arXiv PDF",
+      "journal_rankings": [
+        [
+          "JCR 2025 · Q1",
+          "Journal Impact Factor quartile, as listed by IEEE.",
+          "https://open.ieee.org/wp-content/uploads/IEEE-Title-List-September-2026-CAPES.pdf#page=3"
+        ],
+        [
+          "CCF 2026 · A",
+          "Software Engineering, System Software and Programming Languages. Seventh edition.",
+          "https://www.ccf.org.cn/ccf/contentcore/resource/download?ID=112CF3BF7E1140ACEB271ADAED12A67ADFABB8FF099E40C2759502A85C8A281F#page=24"
+        ],
+        [
+          "CORE 2020 · A*",
+          "Computer Software and Distributed Computing. Historical journal ranking, discontinued in 2022.",
+          "https://portal.core.edu.au/jnl-ranks/411/"
+        ]
+      ],
+      "thumbnail": "/assets/figures/idynamics-framework-thumb.webp"
     },
     {
       "id": "trade",
@@ -82,7 +104,7 @@
         "Telemetry"
       ],
       "problem": "A request to read a timeline calls a different set of services from a request to publish a post. A placement that works for one mix can send large volumes of traffic across a slow link when the mix changes.",
-      "contribution": "I developed a Kubernetes extension that combines directed service-to-service traffic with measured node-to-node delay. A parallel greedy search chooses placements within node capacity, and the controller can redeploy services when response time exceeds the target.",
+      "contribution": "I developed a Kubernetes extension that combines directed service-to-service traffic with measured node-to-node delay. Its parallel search penalizes candidate placements that exceed node capacity. When response time exceeds the target, the controller can redeploy services using the new mapping.",
       "decisions": [
         [
           "Count traffic in both directions",
@@ -106,12 +128,34 @@
         1660,
         1150,
         "Service traffic and node delays feed the parallel placement mapper in the TraDE framework.",
-        "TraDE pairs the traffic graph with measured node delays. The mapper searches for a feasible placement when the current deployment misses a performance target.",
+        "TraDE combines the traffic graph with measured node delays. When the deployment misses a performance target, its mapper searches for a placement with lower communication cost and penalizes excess resource demand.",
         "Fig. 4"
       ],
       "featured_text": "A traffic-aware Kubernetes scheduler reduced mean user-timeline response time by up to 48.3% against NetMARKS in the Social Network benchmark.",
       "bibtex": "@article{chen2026trade, title={TraDE: Network and Traffic-Aware Adaptive Scheduling for Microservices Under Dynamics}, volume={37}, ISSN={2161-9883}, url={http://dx.doi.org/10.1109/TPDS.2025.3626424}, DOI={10.1109/tpds.2025.3626424}, number={1}, journal={IEEE Transactions on Parallel and Distributed Systems}, publisher={Institute of Electrical and Electronics Engineers (IEEE)}, author={Chen, Ming and Islam, Muhammed Tawfiqul and Read, Maria Rodriguez and Buyya, Rajkumar}, year={2026}, month=Jan, pages={76–89} }",
-      "case_url": "/projects/trade/"
+      "case_url": "/projects/trade/",
+      "figure_label": "Placement controller",
+      "figure_page": 4,
+      "local_pdf": "/assets/papers/trade.pdf",
+      "download_label": "Download arXiv PDF",
+      "journal_rankings": [
+        [
+          "JCR 2025 · Q1",
+          "Journal Impact Factor quartile, as listed by IEEE.",
+          "https://open.ieee.org/wp-content/uploads/IEEE-Title-List-September-2026-CAPES.pdf#page=3"
+        ],
+        [
+          "CCF 2026 · A",
+          "Computer Architecture, Parallel and Distributed Computing, and Storage Systems. Seventh edition.",
+          "https://www.ccf.org.cn/ccf/contentcore/resource/download?ID=112CF3BF7E1140ACEB271ADAED12A67ADFABB8FF099E40C2759502A85C8A281F#page=2"
+        ],
+        [
+          "CORE 2020 · A*",
+          "Distributed Computing. Historical journal ranking, discontinued in 2022.",
+          "https://portal.core.edu.au/jnl-ranks/459/"
+        ]
+      ],
+      "thumbnail": "/assets/figures/trade-framework-thumb.webp"
     },
     {
       "id": "agentfair",
@@ -165,7 +209,12 @@
       ],
       "featured_text": "A multi-agent workflow assesses 13 FAIR criteria and links its judgments to source evidence for geospatial datasets.",
       "bibtex": "@misc{chen2026agentfair,\n      title={AgentFAIR: A Multi-Agent Collaborative Framework for FAIRness Evaluation of Geospatial Datasets},\n      author={Ming Chen and Pranav Pai},\n      year={2026},\n      eprint={2607.15781},\n      archivePrefix={arXiv},\n      primaryClass={cs.AI},\n      url={https://arxiv.org/abs/2607.15781},\n}",
-      "case_url": "/projects/agentfair/"
+      "case_url": "/projects/agentfair/",
+      "figure_label": "FAIR evaluation workflow",
+      "figure_page": 3,
+      "local_pdf": "/assets/papers/agentfair.pdf",
+      "download_label": "Download preprint PDF",
+      "thumbnail": "/assets/figures/agentfair-workflow-thumb.webp"
     },
     {
       "id": "enbeats",
@@ -175,7 +224,7 @@
       "venue": "IEEE CLOUD · 2023",
       "year": "2023",
       "status": "Published",
-      "title": "Forecast CPU, memory and network demand together",
+      "title": "Forecast CPU, memory and network demand ten minutes ahead",
       "summary": "EN-Beats combines related resource signals to forecast cloud demand ten minutes ahead.",
       "paper_title": "EN-Beats: A Novel Ensemble Learning-Based Method for Multiple Resource Predictions in Cloud",
       "authors": "Ming Chen, Maria Rodriguez Read, Patricia Arroba, and Rajkumar Buyya",
@@ -216,7 +265,12 @@
       ],
       "featured_text": "On Bitbrains traces, ten-minute CPU forecasts had 4.40% normalized error versus 5.84% for N-BEATS.",
       "bibtex": "@inproceedings{chen2023enbeats, title={EN-Beats: A Novel Ensemble Learning-Based Method for Multiple Resource Predictions in Cloud}, url={http://dx.doi.org/10.1109/CLOUD60044.2023.00025}, DOI={10.1109/cloud60044.2023.00025}, booktitle={2023 IEEE 16th International Conference on Cloud Computing (CLOUD)}, publisher={IEEE}, author={Chen, Ming and Read, Maria Rodriguez and Arroba, Patricia and Buyya, Rajkumar}, year={2023}, month=July, pages={144–154} }",
-      "case_url": "/projects/enbeats/"
+      "case_url": "/projects/enbeats/",
+      "figure_label": "CPU forecasts",
+      "figure_page": 10,
+      "local_pdf": "/assets/papers/enbeats.pdf",
+      "download_label": "Download author PDF",
+      "thumbnail": "/assets/figures/enbeats-cpu-thumb.webp"
     }
   ],
   "scholar": "https://scholar.google.com.au/citations?user=KGdnd20AAAAJ&hl=en",
@@ -289,6 +343,10 @@
         "Firmware",
         "iOS",
         "Fall detection"
+      ],
+      "cv_points": [
+        "Lead the data science work on HOPE Ring, a wearable being developed to identify possible falls and support care-circle check-ins.",
+        "Customise ring firmware, build the motion-capture dashboard and work on the native iOS companion and backend services. Use observer-labelled accelerometer and gyroscope recordings to compare detection methods and investigate missing samples."
       ]
     },
     {
@@ -304,6 +362,27 @@
         "Applied ML",
         "Partner communication",
         "Technical review"
+      ],
+      "cv_points": [
+        "Supervise industry-partner capstones in the Master of Data Science. Guided 10 projects involving approximately 50 postgraduate students from problem definition through evaluation, demonstrations and partner handover."
+      ]
+    },
+    {
+      "id": "monash",
+      "role": "Teaching Associate",
+      "organization": "School of Mathematics, Monash University",
+      "date": "March 2023–present",
+      "type": "Academic appointment · Melbourne",
+      "summary": "I teach tutorials and workshops in mathematics for data science, AI and mathematical modelling. I support students through consultations, assignment feedback and examination marking.",
+      "detail": "In August 2026 I joined MTH2040 Mathematical modelling and taught the unit through the end of Semester 2.",
+      "skills": [
+        "Mathematical modelling",
+        "Linear algebra",
+        "Mathematica",
+        "Teaching"
+      ],
+      "cv_points": [
+        "Teach mathematics tutorials and workshops, provide consultations and assess student work. Units include MAT9004 Mathematical foundations for data science and AI and MTH2040 Mathematical modelling (Semester 2, 2026)."
       ]
     },
     {
@@ -319,6 +398,10 @@
         "Python",
         "Distributed systems",
         "Experimental design"
+      ],
+      "cv_points": [
+        "Developed demand prediction, scheduling, scaling and placement methods for Kubernetes microservices under changing workloads, dependency graphs and network delays.",
+        "Built a 46-node cloud–edge emulation testbed to compare scheduling policies under repeatable conditions. Released research software for telemetry-driven placement and configurable emulation."
       ]
     },
     {
@@ -334,6 +417,10 @@
         "Predictive modeling",
         "R&D coordination",
         "Stakeholder reporting"
+      ],
+      "cv_points": [
+        "Led two industry research projects in telecommunications analytics and smart finance, securing and delivering approximately RMB 6 million in combined project funding.",
+        "Co-authored work on predicting telecom alarms from event sequences, identifying changes in core network state and modelling financial risk from partially labelled data."
       ]
     },
     {
@@ -350,6 +437,9 @@
         "ROS",
         "SLAM",
         "Networking"
+      ],
+      "cv_points": [
+        "Implemented a Linux, Docker and ROS platform for streaming sensor measurements from multiple TurtleBot robots to a central server. Synchronized readings and fused local maps into a shared map in real time."
       ]
     }
   ],
@@ -358,8 +448,19 @@
       "role": "Teaching Associate",
       "institution": "Monash University · School of Mathematics",
       "date": "March 2023–present",
-      "course": "Mathematical Foundations for Data Science and AI (MAT9004)",
-      "summary": "Tutorials, workshops, consultations, assessment, and constructive feedback for undergraduate and postgraduate cohorts."
+      "course": "Mathematical foundations for data science and AI",
+      "summary": "Delivered tutorials, workshops and consultations and assessed assignments and examinations in mathematics for data science and AI.",
+      "code": "MAT9004",
+      "url": "https://handbook.monash.edu/2026/units/MAT9004"
+    },
+    {
+      "role": "Teaching Associate",
+      "institution": "Monash University · School of Mathematics",
+      "date": "From August 2026 through the end of Semester 2",
+      "course": "Mathematical modelling",
+      "code": "MTH2040",
+      "url": "https://handbook.monash.edu/2026/units/MTH2040",
+      "summary": "Taught the unit from August through the end of Semester 2. Topics included linear algebra, optimisation and differential equations, with numerical and analytical modelling in Mathematica."
     },
     {
       "role": "Academic Tutor",
@@ -514,7 +615,7 @@
         "Autoscaling"
       ],
       "problem": "Adding replicas can relieve a compute bottleneck while leaving its callers on the far side of a slow link. Moving a service closer to its callers can still leave too little capacity for a sudden change in demand.",
-      "contribution": "I designed a controller with two timescales. Distributed traces and service-mesh metrics identify which request operation is closest to missing its latency target. A scaling loop estimates the replicas it needs, and a faster placement loop reacts to network changes.",
+      "contribution": "I designed a controller with two timescales. It ranks request operations by their share of traffic and how far their 95th-percentile latency exceeds the target. A scaling loop uses the highest-priority operation to estimate replica needs, while a faster placement loop reacts to network changes.",
       "decisions": [
         [
           "Follow the request under pressure",
@@ -535,12 +636,17 @@
         1700,
         916,
         "A monitoring loop feeds operation-level demand into the AdaScale service scaler and service placer.",
-        "The analyzer identifies the request operation under pressure. The planner then chooses replica counts and maps the replicas to nodes.",
+        "The analyzer uses the request mix and measured latency violations to prioritize an operation. The planner then chooses replica counts and maps the replicas to nodes.",
         "Fig. 3"
       ],
       "featured_text": "A two-timescale Kubernetes controller jointly chooses replica counts and placements. On compose-post, throughput reached up to 2.16 times that of NetMARKS Scale.",
       "bibtex": "@misc{chen2026adascale,\n      title={ADASCALE: An Adaptive Scaling and Placement Framework for Microservices Under Dynamics},\n      author={Ming Chen and Muhammed Tawfiqul Islam and Maria Rodriguez Read and Rajkumar Buyya},\n      year={2026},\n      eprint={2607.15681},\n      archivePrefix={arXiv},\n      primaryClass={cs.NI},\n      url={https://arxiv.org/abs/2607.15681},\n}",
-      "case_url": "/projects/adascale/"
+      "case_url": "/projects/adascale/",
+      "figure_label": "Scaling controller",
+      "figure_page": 5,
+      "local_pdf": "/assets/papers/adascale.pdf",
+      "download_label": "Download preprint PDF",
+      "thumbnail": "/assets/figures/adascale-controller-thumb.webp"
     },
     {
       "id": "taxonomy",
@@ -553,7 +659,20 @@
       "paper": "https://arxiv.org/abs/2604.25222",
       "arxiv": "2604.25222",
       "featured_text": "The survey classifies 84 systems and 13 evaluation artifacts by where control runs, which changes a system models, how it adapts and how it was tested. It identifies gaps in cross-layer coordination and repeatable evaluation under changing conditions.",
-      "bibtex": "@misc{chen2026taxonomy,\n      title={Adaptive Management of Microservices in Dynamic Computing Environments: A Taxonomy and Future Directions},\n      author={Ming Chen and Muhammed Tawfiqul Islam and Maria Rodriguez Read and Rajkumar Buyya},\n      year={2026},\n      eprint={2604.25222},\n      archivePrefix={arXiv},\n      primaryClass={cs.DC},\n      url={https://arxiv.org/abs/2604.25222},\n}"
+      "bibtex": "@misc{chen2026taxonomy,\n      title={Adaptive Management of Microservices in Dynamic Computing Environments: A Taxonomy and Future Directions},\n      author={Ming Chen and Muhammed Tawfiqul Islam and Maria Rodriguez Read and Rajkumar Buyya},\n      year={2026},\n      eprint={2604.25222},\n      archivePrefix={arXiv},\n      primaryClass={cs.DC},\n      url={https://arxiv.org/abs/2604.25222},\n}",
+      "figure": [
+        "taxonomy-dynamics.webp",
+        1600,
+        688,
+        "Four families of changing conditions surrounding a microservice graph.",
+        "The survey groups changing conditions by their origin in demand, application configuration, infrastructure or shared resources.",
+        "Fig. 1"
+      ],
+      "figure_label": "Sources of change",
+      "figure_page": 6,
+      "local_pdf": "/assets/papers/taxonomy.pdf",
+      "download_label": "Download preprint PDF",
+      "thumbnail": "/assets/figures/taxonomy-dynamics-thumb.webp"
     }
   ],
   "engineering_study": {
@@ -601,7 +720,20 @@
       "status": "Published",
       "paper": "https://doi.org/10.1109/ICPADS51040.2020.00020",
       "featured_text": "When should an operator intervene in a changing network? Our linear Bayesian neural network modeled interactions between devices, temporal dependencies and uncertainty. The study reported 92.1% average detection accuracy on the evaluated core-network data.",
-      "bibtex": "@inproceedings{chen2020lbnn, title={LBNN: Perceiving the State Changes of a Core Telecommunications Network via Linear Bayesian Neural Network}, url={http://dx.doi.org/10.1109/ICPADS51040.2020.00020}, DOI={10.1109/icpads51040.2020.00020}, booktitle={2020 IEEE 26th International Conference on Parallel and Distributed Systems (ICPADS)}, publisher={IEEE}, author={Lin, Yanying and Ye, Kejiang and Chen, Ming and Deng, Naitian and Wu, Tailin and Xu, Cheng-Zhong}, year={2020}, month=Dec, pages={72–80} }"
+      "bibtex": "@inproceedings{chen2020lbnn, title={LBNN: Perceiving the State Changes of a Core Telecommunications Network via Linear Bayesian Neural Network}, url={http://dx.doi.org/10.1109/ICPADS51040.2020.00020}, DOI={10.1109/icpads51040.2020.00020}, booktitle={2020 IEEE 26th International Conference on Parallel and Distributed Systems (ICPADS)}, publisher={IEEE}, author={Lin, Yanying and Ye, Kejiang and Chen, Ming and Deng, Naitian and Wu, Tailin and Xu, Cheng-Zhong}, year={2020}, month=Dec, pages={72–80} }",
+      "figure": [
+        "lbnn-accuracy.webp",
+        842,
+        522,
+        "Scatter plot of accuracy across 100 experiments.",
+        "Detection accuracy varied across 100 experiments on the operator data, including a small number of noticeably lower-scoring trials.",
+        "Fig. 9"
+      ],
+      "figure_label": "Accuracy across 100 runs",
+      "figure_page": 6,
+      "pdf": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=9359184",
+      "download_label": "Publisher PDF (access may be required)",
+      "thumbnail": "/assets/figures/lbnn-accuracy-thumb.webp"
     },
     {
       "id": "dcsa",
@@ -613,7 +745,20 @@
       "status": "Published",
       "paper": "https://doi.org/10.1109/ICPADS47876.2019.00010",
       "featured_text": "Alarms arrive in bursts, and their order can help predict the next event. We clustered events by time density, mined associations and discarded rules inconsistent with event order. Of eight million operator alarms, 7.5 million were used to learn rules and the remainder to evaluate them.",
-      "bibtex": "@inproceedings{chen2019dcsa, title={DCSA: Using Density-Based Clustering and Sequential Association Analysis to Predict Alarms in Telecommunication Networks}, url={http://dx.doi.org/10.1109/ICPADS47876.2019.00010}, DOI={10.1109/icpads47876.2019.00010}, booktitle={2019 IEEE 25th International Conference on Parallel and Distributed Systems (ICPADS)}, publisher={IEEE}, author={Lin, Peng and Ye, Kejiang and Chen, Ming and Xu, Cheng-Zhong}, year={2019}, month=Dec, pages={1–8} }"
+      "bibtex": "@inproceedings{chen2019dcsa, title={DCSA: Using Density-Based Clustering and Sequential Association Analysis to Predict Alarms in Telecommunication Networks}, url={http://dx.doi.org/10.1109/ICPADS47876.2019.00010}, DOI={10.1109/icpads47876.2019.00010}, booktitle={2019 IEEE 25th International Conference on Parallel and Distributed Systems (ICPADS)}, publisher={IEEE}, author={Lin, Peng and Ye, Kejiang and Chen, Ming and Xu, Cheng-Zhong}, year={2019}, month=Dec, pages={1–8} }",
+      "figure": [
+        "dcsa-workflow.webp",
+        978,
+        688,
+        "Workflow from raw alarms to clustering, association mining and rule evaluation.",
+        "The pipeline groups alarm bursts before evaluating which association rules preserve the order of events.",
+        "Fig. 1"
+      ],
+      "figure_label": "Alarm-processing pipeline",
+      "figure_page": 3,
+      "pdf": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8975812",
+      "download_label": "Publisher PDF (access may be required)",
+      "thumbnail": "/assets/figures/dcsa-workflow-thumb.webp"
     },
     {
       "id": "spfd",
@@ -625,7 +770,20 @@
       "status": "Published",
       "paper": "https://doi.org/10.1109/ICPHYS.2019.8780344",
       "featured_text": "Fraud labels were sparse in a dataset of 285,771 loan applicants. We compared ways to select features and used known labels to guide clustering. The reported adjusted Rand index was 0.817, measuring agreement between the resulting clusters and reference labels.",
-      "bibtex": "@inproceedings{chen2019spfd, title={Semi-Supervised Anti-Fraud Models for Cash Pre-Loan in Internet Consumer Finance}, url={http://dx.doi.org/10.1109/ICPHYS.2019.8780344}, DOI={10.1109/icphys.2019.8780344}, booktitle={2019 IEEE International Conference on Industrial Cyber Physical Systems (ICPS)}, publisher={IEEE}, author={Sun, Wanlin and Chen, Ming and Ye, Jie-xia and Zhang, Yuhang and Xu, Cheng-zhong and Zhang, Yangqing and Wang, Yaonan and Wu, Wen and Zhang, Peng and Qu, Feipeng}, year={2019}, month=May, pages={635–640} }"
+      "bibtex": "@inproceedings{chen2019spfd, title={Semi-Supervised Anti-Fraud Models for Cash Pre-Loan in Internet Consumer Finance}, url={http://dx.doi.org/10.1109/ICPHYS.2019.8780344}, DOI={10.1109/icphys.2019.8780344}, booktitle={2019 IEEE International Conference on Industrial Cyber Physical Systems (ICPS)}, publisher={IEEE}, author={Sun, Wanlin and Chen, Ming and Ye, Jie-xia and Zhang, Yuhang and Xu, Cheng-zhong and Zhang, Yangqing and Wang, Yaonan and Wu, Wen and Zhang, Peng and Qu, Feipeng}, year={2019}, month=May, pages={635–640} }",
+      "figure": [
+        "spfd-selection.webp",
+        1041,
+        520,
+        "Four panels comparing clustering performance under feature selection methods.",
+        "The experiment compares clustering performance as features are selected using different criteria.",
+        "Fig. 4"
+      ],
+      "figure_label": "Feature selection",
+      "figure_page": 5,
+      "pdf": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8780344",
+      "download_label": "Publisher PDF (access may be required)",
+      "thumbnail": "/assets/figures/spfd-selection-thumb.webp"
     },
     {
       "id": "gan",
@@ -637,7 +795,20 @@
       "status": "Published",
       "paper": "https://doi.org/10.1007/978-3-030-23367-9_2",
       "featured_text": "We studied rare outcomes in a financial dataset of about 40,000 customers. The pipeline encoded categorical and numerical features separately, enriched the minority class with a constrained generative model, and combined classifier votes. The evaluation examined recall under different encodings.",
-      "bibtex": "@inbook{chen2019gan, title={The Constrained GAN with Hybrid Encoding in Predicting Financial Behavior}, ISBN={9783030233679}, ISSN={1611-3349}, url={http://dx.doi.org/10.1007/978-3-030-23367-9_2}, DOI={10.1007/978-3-030-23367-9_2}, booktitle={Artificial Intelligence and Mobile Services – AIMS 2019}, publisher={Springer International Publishing}, author={Zhang, Yuhang and Yang, Wensi and Sun, Wanlin and Ye, Kejiang and Chen, Ming and Xu, Cheng-Zhong}, year={2019}, pages={13–27} }"
+      "bibtex": "@inbook{chen2019gan, title={The Constrained GAN with Hybrid Encoding in Predicting Financial Behavior}, ISBN={9783030233679}, ISSN={1611-3349}, url={http://dx.doi.org/10.1007/978-3-030-23367-9_2}, DOI={10.1007/978-3-030-23367-9_2}, booktitle={Artificial Intelligence and Mobile Services – AIMS 2019}, publisher={Springer International Publishing}, author={Zhang, Yuhang and Yang, Wensi and Sun, Wanlin and Ye, Kejiang and Chen, Ming and Xu, Cheng-Zhong}, year={2019}, pages={13–27} }",
+      "figure": [
+        "gan-pipeline.webp",
+        1600,
+        849,
+        "Diagram combining hybrid encoding, a constrained GAN and a vote across classifiers.",
+        "A constrained generator adds minority-class samples. Classifier votes are then combined to predict deposit behavior in the Bank Marketing data.",
+        "Fig. 2"
+      ],
+      "figure_label": "Hybrid prediction model",
+      "figure_page": 3,
+      "pdf": "https://link.springer.com/content/pdf/10.1007/978-3-030-23367-9_2.pdf",
+      "download_label": "Publisher PDF (access may be required)",
+      "thumbnail": "/assets/figures/gan-pipeline-thumb.webp"
     },
     {
       "id": "nao",
@@ -684,7 +855,12 @@
         "Fig. 8"
       ],
       "bibtex": "@inproceedings{chen2017nao, title={A novel approach of system design for dialect speech interaction with NAO robot}, url={http://dx.doi.org/10.1109/ICAR.2017.8023652}, DOI={10.1109/icar.2017.8023652}, booktitle={2017 18th International Conference on Advanced Robotics (ICAR)}, publisher={IEEE}, author={Chen, Ming and Wang, Lujia and Xu, Cheng-zhong and Li, Renfa}, year={2017}, month=July, pages={476–481} }",
-      "case_url": "/projects/nao/"
+      "case_url": "/projects/nao/",
+      "figure_label": "Robot demonstration",
+      "figure_page": 6,
+      "pdf": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8023652",
+      "download_label": "Publisher PDF (access may be required)",
+      "thumbnail": "/assets/figures/nao-prototype-thumb.webp"
     }
   ],
   "thesis": {
@@ -695,6 +871,203 @@
     "institution": "The University of Melbourne",
     "url": "https://hdl.handle.net/11343/368243",
     "pdf": "https://clouds.cis.unimelb.edu.au/students/MingPhDThesis2025.pdf",
-    "summary": "My thesis follows four decisions in cloud resource management. EN-Beats forecasts demand, iDynamics recreates changing conditions, TraDE chooses service placements, and AdaScale coordinates placement with replica counts. Together, they let me study how a system responds when both the workload and the network change."
-  }
+    "summary": "My thesis follows four decisions in cloud resource management. EN-Beats forecasts demand, iDynamics recreates changing conditions, TraDE chooses service placements, and AdaScale coordinates placement with replica counts. Together, they let me study how a system responds when both the workload and the network change.",
+    "local_pdf": "/assets/papers/ming-chen-phd-thesis.pdf",
+    "download_label": "Download thesis PDF",
+    "figure": [
+      "thesis-structure.webp",
+      1439,
+      1400,
+      "Thesis chapter map grouping forecasting, emulation, scheduling and coordinated scaling.",
+      "The four experimental chapters connect resource forecasting, emulation of changing conditions, service placement and replica scaling.",
+      "Fig. 1.2"
+    ],
+    "figure_label": "Thesis structure",
+    "figure_page": 39,
+    "thumbnail": "/assets/figures/thesis-structure-thumb.webp"
+  },
+  "academic_cv": {
+    "profile": "Computer scientist and applied data scientist working on distributed systems, wearable sensing and machine learning. Doctoral research at the University of Melbourne developed methods for predicting demand and managing microservices as workloads and network conditions change. Current work at CyterX connects ring firmware and sensor capture to fall detection, mobile software and backend services. Teaching and industry supervision span mathematics, distributed systems and applied data science.",
+    "interests": [
+      [
+        "Distributed systems",
+        "Cloud–edge computing, microservice scheduling, autoscaling, placement and reproducible systems evaluation."
+      ],
+      [
+        "Machine learning",
+        "Time-series forecasting, sensor data, telemetry-driven prediction and empirical evaluation of learning systems."
+      ],
+      [
+        "Applied AI",
+        "Geospatial metadata assessment, multi-agent workflows, retrieval-augmented generation and operational analytics."
+      ]
+    ],
+    "education": [
+      {
+        "role": "PhD in Engineering and IT (Computer Science)",
+        "organization": "The University of Melbourne · School of Computing and Information Systems",
+        "date": "March 2022–April 2026",
+        "cv_points": [
+          "Principal supervisor: Rajkumar Buyya. Co-supervisors: Maria Rodriguez Read and Muhammed Tawfiqul Islam."
+        ]
+      },
+      {
+        "role": "BEng (Hons) in Intelligence Science and Technology",
+        "organization": "Hunan University · College of Computer Science and Electronic Engineering",
+        "date": "September 2012–June 2016",
+        "cv_points": [
+          "Outstanding Undergraduate Thesis (top 2%)."
+        ]
+      }
+    ],
+    "skills": [
+      [
+        "Programming",
+        "Python, Swift, Java, C/C++, MATLAB, shell scripting and Wolfram Mathematica."
+      ],
+      [
+        "Systems",
+        "Linux, Docker, Kubernetes, microservices, ROS, cloud–edge testbeds and container networking."
+      ],
+      [
+        "Observability and evaluation",
+        "Prometheus, Grafana, Istio, traces, service dependency graphs, benchmarking and experimental design."
+      ],
+      [
+        "Machine learning",
+        "PyTorch, time-series models, ensembles, Bayesian neural networks, sensor data analysis and anomaly prediction."
+      ],
+      [
+        "Applied AI",
+        "Retrieval-augmented generation, reranking, agent workflows, geospatial data governance and model evaluation."
+      ]
+    ],
+    "research_outputs": [
+      [
+        "HOPE Ring",
+        "Wearable sensing",
+        "Firmware, motion capture, fall-detection evaluation, native iOS development and design of backend services. The product is in development.",
+        "/projects/hope-ring/"
+      ],
+      [
+        "iDynamics",
+        "Cloud–edge emulation",
+        "Configurable microservice workloads, traffic and network conditions for evaluating scheduling policies on a 46-node testbed.",
+        "/projects/idynamics/"
+      ],
+      [
+        "TraDE and AdaScale",
+        "Microservice control",
+        "Traffic-aware placement with TraDE and joint scaling and placement with AdaScale. Both use service telemetry to inform runtime decisions.",
+        "/projects/trade/"
+      ],
+      [
+        "EN-Beats",
+        "Resource forecasting",
+        "Ensemble forecasts of CPU, memory and network demand from cloud telemetry.",
+        "/projects/enbeats/"
+      ],
+      [
+        "AgentFAIR",
+        "Geospatial metadata",
+        "Co-developed an agent workflow for assessing dataset metadata against FAIR criteria, with evidence attached to the resulting assessments.",
+        "/projects/agentfair/"
+      ],
+      [
+        "NAO dialect speech system",
+        "Robotics",
+        "Combined dialect speech recognition and robot behaviour control for spoken interaction with a NAO humanoid robot.",
+        "/projects/nao/"
+      ]
+    ],
+    "languages": "Mandarin Chinese (native) and English (proficient).",
+    "translation": "Participated in the CSIRO ON Prime program with QuantumVIO, working on communicating potential applications. The team received the Facilitator Prize in 2025.",
+    "teaching_approach": "Use worked examples and guided exercises to connect mathematical reasoning with implementation. In industry capstones, help student teams choose baselines, document limitations and explain results to their partners.",
+    "awards": [
+      {
+        "year": "2026",
+        "title": "Gemini Entrepreneurship Competition · Final round",
+        "context": "Melbourne Venture Club"
+      },
+      {
+        "year": "2025",
+        "title": "CSIRO ON Prime · Facilitator Prize",
+        "context": "QuantumVIO team",
+        "detail": "Participated in research translation and communication of application value.",
+        "url": "https://quantumvio.com/"
+      },
+      {
+        "year": "2022",
+        "title": "Best Poster · CISDC Doctoral Colloquium",
+        "context": "The University of Melbourne"
+      },
+      {
+        "year": "2022",
+        "title": "Winning Award · IBM Qiskit Hackathon",
+        "context": "Melbourne"
+      },
+      {
+        "year": "2019",
+        "title": "Annual Outstanding Engineer",
+        "context": "SIAT, Chinese Academy of Sciences"
+      },
+      {
+        "year": "2019",
+        "title": "Best Paper Award · AIMS",
+        "context": "Collaborative financial-behavior research"
+      },
+      {
+        "year": "2018",
+        "title": "Annual Outstanding Performance",
+        "context": "SIAT, Chinese Academy of Sciences"
+      },
+      {
+        "year": "2016",
+        "title": "Outstanding Undergraduate Thesis · Top 2%",
+        "context": "Hunan University"
+      },
+      {
+        "year": "2015",
+        "title": "Huawei Scholarship",
+        "context": "Hunan University and Huawei"
+      },
+      {
+        "year": "2015",
+        "title": "First Prize Scholarship",
+        "context": "Hunan University"
+      },
+      {
+        "year": "2014",
+        "title": "National First Prize · RoboCup China",
+        "context": "Robotics competition"
+      },
+      {
+        "year": "2014",
+        "title": "Scholarship for High-Potential IT College Students · Top 1%",
+        "context": "Hunan University and Shenzhen Weizhizhu Management Consulting Co."
+      }
+    ]
+  },
+  "reports": [
+    {
+      "id": "mainrun-short",
+      "title": "Technical report",
+      "pages": 18,
+      "date": "23 September 2026",
+      "summary": "The concise report covers the training protocol, nine optimization campaigns, final recipe and verification results.",
+      "paper_title": "Mainrun: Optimizing a GPT-Style Language Model Under a Seven-Epoch Training Budget",
+      "authors": "Ming Chen",
+      "download_label": "Download 18-page PDF"
+    },
+    {
+      "id": "mainrun-long",
+      "title": "Technical reference",
+      "pages": 71,
+      "date": "25 September 2026",
+      "summary": "The extended reference includes worked examples, the run index, ablations, negative results and checks of CPU and CUDA behavior.",
+      "paper_title": "Mainrun: Optimizing a GPT-Style Language Model Under a Seven-Epoch Training Budget",
+      "authors": "Ming Chen",
+      "download_label": "Download 71-page PDF"
+    }
+  ]
 }
