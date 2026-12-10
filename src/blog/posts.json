@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "traffic-aware-placement",
+    "title": "Why traffic volume alone cannot guide service placement",
+    "summary": "Two services exchange the same amount of data. Why does moving one of them change the response time?",
+    "category": "Technology",
+    "topic": "Microservice placement",
+    "published": "2026-11",
+    "revised": "2026-12",
+    "legacy_note": true
+  },
+  {
+    "slug": "reproducible-scheduling-experiments",
+    "title": "Designing a repeatable microservice scheduling experiment",
+    "summary": "How to tell whether a change in response time came from the scheduler, the workload, or the network.",
+    "category": "Technology",
+    "topic": "Experimental design",
+    "published": "2026-11",
+    "revised": "2026-12",
+    "legacy_note": true
+  }
+]

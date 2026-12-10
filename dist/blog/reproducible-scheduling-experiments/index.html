@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designing a repeatable microservice scheduling experiment | Ming Chen</title><meta name="description" content="How to tell whether a change in response time came from the scheduler, the workload, or the network.">
+<meta name="theme-color" content="#253eab"><meta property="og:title" content="Designing a repeatable microservice scheduling experiment | Ming Chen">
+<meta property="og:description" content="How to tell whether a change in response time came from the scheduler, the workload, or the network."><meta property="og:type" content="website">
+<meta property="og:image" content="https://mingchen-github.github.io/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/styles.css"><link rel="stylesheet" href="/assets/portfolio.css"><link rel="stylesheet" href="/assets/writing.css"><script src="/assets/app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Ming Chen", "url": "https://mingchen-github.github.io", "jobTitle": "Lead Data Scientist", "worksFor": {"@type": "Organization", "name": "CyterX"}, "sameAs": ["https://github.com/MingCHEN-Github", "https://www.linkedin.com/in/ming-chen-6056b4b9/", "https://scholar.google.com.au/citations?user=KGdnd20AAAAJ&hl=en", "https://orcid.org/0000-0002-6120-6630"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The University of Melbourne"}}</script></head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="container header-inner">
+      <a class="home-brand" href="/" aria-label="Ming Chen homepage"><span class="monogram" aria-hidden="true">mc</span>Ming Chen</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav class="nav-links" id="primary-navigation" aria-label="Main navigation"><a href="/#work">Work</a><a href="/experience/">Experience</a><a href="/publications/">Publications</a><a href="/blog/" aria-current="page">Blog</a><a href="/about/">About</a><a href="/cv/" class="cv-nav">CV</a></nav>
+    </div></header>
+        <main id="main" class="writing-page">
+            <article class="blog-article container">
+                <header>
+                    <nav class="writing-crumb" aria-label="Breadcrumb"><a href="/blog/">Blog</a>
+                        <span aria-hidden="true"> / </span>Technology</nav>
+                    <h1>Designing a repeatable microservice scheduling experiment</h1>
+                    <p class="lead">How to tell whether a change in response time came from the scheduler, the workload, or the network.</p>
+                    <p class="writing-byline">Ming Chen · <time datetime="2026-11">November 2026</time> · Revised <time datetime="2026-12">December 2026</time></p>
+                </header>
+                <div class="prose"><p>Imagine testing a new scheduler just as a social network’s users switch from reading timelines to composing posts. The two operations call different services. If response time changes, the scheduler and the new traffic pattern are both plausible explanations. A repeatable comparison gives each policy the same sequence of requests and network conditions.</p>
+
+<h2>Write down what will change</h2>
+<p>Describe the scenario before running either policy. A future reader should be able to tell when a change happened, which services it affected and which inputs stayed fixed.</p>
+<ul>
+  <li>Record the application version, deployment configuration and resources requested by each service.</li>
+  <li>Specify the request rate, mix of operations, duration and order of workload changes.</li>
+  <li>Keep the network topology, bandwidth limits and schedule of delay changes with the workload.</li>
+  <li>Record each policy’s settings, starting placement, measurement windows and run order.</li>
+</ul>
+
+<h2>Measure the conditions you asked for</h2>
+<p>Setting a link delay gives the emulator a target. Measuring it tells you what reached the application’s environment. In the iDynamics study, we compared configured and observed delays across 72 directed paths between nine workers. The mean absolute difference was 0.274 milliseconds. That validates delay injection for this set of paths on the 46-node Kubernetes testbed.</p>
+<p>Bandwidth needs its own check. We sent enough traffic to saturate each shaped path and compared the observed throughput with the configured limit. A delay measurement alone gives no evidence that a bandwidth limit took effect.</p>
+
+<h2>Trace a result back to a decision</h2>
+<p>Record the request mix, service-to-service traffic and placement decisions on the same timeline. Then follow the outcomes a user would see, such as response time and successful requests. Scheduler overhead and the timing of migrations help explain a change in those outcomes.</p>
+
+<h2>Leave enough information for another run</h2>
+<p>Save the configuration, code versions, raw observations and analysis scripts together. Someone repeating the experiment can then check that the intended conditions occurred before deciding whether the same policy produced a similar outcome.</p>
+
+<p>The case study describes the framework. Table IV in the paper documents the delay and bandwidth validation. <a href="/projects/idynamics/">iDynamics case study</a> · <a href="https://doi.org/10.1109/TSC.2026.3735871">Research paper</a> · <a href="https://github.com/Cloudslab/iDynamics">Implementation</a></p>
+</div>
+                <footer class="writing-back"><a href="/blog/">All blog posts</a></footer>
+            </article>
+        </main>
+    <footer class="site-footer"><div class="container footer-wrap">
+      <div><a class="footer-name" href="/">Ming Chen</a><span class="footer-place">Melbourne, Australia</span></div>
+      <nav aria-label="Contact and profiles"><a href="mailto:winfred1206@gmail.com">Email</a>
+      <a href="https://github.com/MingCHEN-Github">GitHub</a><a href="https://www.linkedin.com/in/ming-chen-6056b4b9/">LinkedIn</a>
+      <a href="https://scholar.google.com.au/citations?user=KGdnd20AAAAJ&amp;hl=en">Google Scholar</a><a href="/off-duty/">Off duty</a></nav>
+    </div></footer></body></html>

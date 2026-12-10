@@ -1,175 +1,237 @@
 #!/usr/bin/env python3
-"""Generate a portable, static personal website using only the Python standard library."""
+"""Build Ming Chen's portfolio with Python's standard library."""
 import html
 import json
 import shutil
+import tempfile
 from pathlib import Path
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / 'src'
-OUT = ROOT / 'dist'
-DATA = json.loads((SRC / 'content.json').read_text())
-PROJECTS = DATA['projects']
-E = lambda s: html.escape(str(s), quote=True)
+SRC = ROOT / "src"
+OUT = ROOT / "dist"
+DATA = json.loads((SRC / "content.json").read_text())
+PROFILE_SOURCE = "https://clouds.cis.unimelb.edu.au/reports/CLOUDS-Lab-AnnualReport2024.pdf#page=17"
+DESCRIPTION = "Ming Chen leads data science for HOPE Ring at CyterX and researches cloud systems, applied machine learning and robotics in Melbourne."
+NAV = [
+    ("work", "/#work", "Work"), ("experience", "/experience/", "Experience"),
+    ("publications", "/publications/", "Publications"), ("blog", "/blog/", "Blog"),
+    ("about", "/about/", "About"), ("cv", "/cv/", "CV"),
+]
+TOPICS = [
+    ("all", "All work"), ("wearables", "Wearables"), ("systems", "Cloud systems"),
+    ("ai", "AI & data"), ("robotics", "Robotics"),
+]
 
-ICONS = {
- 'file':'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
- 'code':'<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 24"/>',
- 'mail':'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>',
- 'pin':'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
- 'layers':'<path d="m12 3 10 6-10 6L2 9 12 3Zm-10 12 10 6 10-6M2 12l10 6 10-6"/>',
- 'book':'<path d="M4 3h7v18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm9 0h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7V3Z"/>',
- 'nodes':'<rect x="8" y="2" width="8" height="5" rx="1"/><rect x="2" y="17" width="8" height="5" rx="1"/><rect x="14" y="17" width="8" height="5" rx="1"/><path d="M12 7v5M6 17v-5h12v5"/>',
- 'print':'<path d="M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v8H6z"/><path d="M17 11h1"/>'
-}
-def icon(name):
- return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>'
 
-def external(url, text, cls=''):
- return f'<a href="{E(url)}" target="_blank" rel="noopener noreferrer" class="{E(cls)}">{text}</a>'
+def esc(text):
+    return html.escape(str(text), quote=True)
 
-def header(active=''):
- links=[('work','/#work','Work'),('experience','/experience/','Experience'),('publications','/publications/','Publications'),('notes','/notes/','Notes'),('about','/about/','About')]
- nav=''.join(f'<a href="{url}"'+(' aria-current="page"' if active==key else '')+f'>{label}</a>' for key,url,label in links)
- return f'''<a class="skip-link" href="#main">Skip to content</a><header class="site-header"><div class="container header-inner"><a href="/" class="brand" aria-label="Ming Chen home"><span class="brand-mark" aria-hidden="true">MC</span><span>Ming Chen<span class="period">.</span></span></a><button class="menu-toggle" aria-expanded="false" aria-controls="primary-navigation" aria-label="Toggle navigation"><span></span><span></span></button><nav id="primary-navigation" class="nav-links" aria-label="Main navigation">{nav}<a href="/cv/" class="nav-cv"{' aria-current="page"' if active=='cv' else ''}>{icon('file')} CV</a></nav></div></header>'''
 
-def footer(contact=True):
- contact_html=f'''<section class="contact-band" aria-labelledby="contact-title"><div class="container contact-grid"><div><div class="eyebrow">Let's connect</div><h2 id="contact-title">Good questions. Useful systems.</h2><p>Interested in research collaboration and engineering opportunities in cloud systems, AI infrastructure, and applied machine learning.</p></div><div><a class="button button-primary" href="mailto:{DATA['email']}">{icon('mail')} Get in touch</a><div class="contact-links">{external(DATA['github'],'GitHub')}{external(DATA['linkedin'],'LinkedIn')}{external(DATA['scholar'],'Scholar')}</div></div></div></section>''' if contact else ''
- return contact_html+f'''<footer class="footer site-footer"><div class="container footer-inner"><span>© 2026 Ming Chen · Melbourne, Australia</span><div class="footer-links"><a href="mailto:{DATA['email']}">Email</a>{external(DATA['orcid'],'ORCID')}<a href="/cv/">Curriculum vitae</a></div></div></footer>'''
+def nav(active):
+    items = []
+    for key, url, name in NAV:
+        current = ' aria-current="page"' if active == key else ""
+        cls = ' class="cv-nav"' if key == "cv" else ""
+        items.append(f'<a href="{url}"{cls}{current}>{name}</a>')
+    return f"""
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="container header-inner">
+      <a class="home-brand" href="/" aria-label="Ming Chen homepage"><span class="monogram" aria-hidden="true">mc</span>Ming Chen</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav class="nav-links" id="primary-navigation" aria-label="Main navigation">{''.join(items)}</nav>
+    </div></header>"""
 
-def layout(title, description, body, active='', contact=True):
- full_title=title+' | Ming Chen' if title else 'Ming Chen | Cloud & AI Systems'
- return f'''<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{E(full_title)}</title><meta name="description" content="{E(description)}"><meta name="theme-color" content="#142b38"><meta property="og:title" content="{E(full_title)}"><meta property="og:description" content="{E(description)}"><meta property="og:type" content="website"><meta property="og:image" content="{DATA['site_url']}/assets/social-preview.png"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/styles.css"><script src="/assets/app.js" defer></script><script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@type':'Person','name':'Ming Chen','url':DATA['site_url'],'sameAs':[DATA['github'],DATA['linkedin'],DATA['scholar'],DATA['orcid']],'description':DATA['role'],'alumniOf':{'@type':'CollegeOrUniversity','name':'The University of Melbourne'}},ensure_ascii=False)}</script></head><body>{header(active)}{body}{footer(contact)}</body></html>'''
 
-def diagram():
- return '''<div class="hero-visual"><div class="visual-heading"><strong>A systems perspective</strong><span>CONCEPTUAL OVERVIEW</span></div><div class="diagram-tabs" role="group" aria-label="Explore the systems workflow"><button type="button" data-diagram-mode="observe" aria-pressed="true">Observe</button><button type="button" data-diagram-mode="decide" aria-pressed="false">Decide</button><button type="button" data-diagram-mode="evaluate" aria-pressed="false">Evaluate</button></div><svg class="system-svg" data-mode="observe" viewBox="0 0 480 255" role="img" aria-label="Application telemetry informs a scheduling policy, which places microservices on worker nodes for repeatable evaluation"><defs><pattern id="dot-grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#dce5e9"/></pattern></defs><rect width="480" height="255" fill="url(#dot-grid)"/><path class="path" d="M109 66h58M293 66h73v65M67 91v107h83M329 197h71v-24"/><path class="path active-path" d="M232 94v37M122 131h229M122 131v23M236 131v23M351 131v23"/><text class="node-label" x="176" y="120">SCHEDULE &amp; PLACE</text><rect class="cluster-boundary" x="76" y="144" width="320" height="68" rx="9"/><g class="diagram-node node-observe"><rect x="24" y="40" width="85" height="52" rx="7"/><text x="66" y="61" text-anchor="middle">Telemetry</text><text x="66" y="77" text-anchor="middle" class="small-label">traffic · resources</text></g><g class="diagram-node node-decide"><rect x="167" y="36" width="126" height="59" rx="8"/><text x="230" y="59" text-anchor="middle">Scheduling policy</text><text x="230" y="78" text-anchor="middle" class="small-label">observe · adapt · place</text></g><g class="diagram-node node-observe"><rect x="330" y="40" width="109" height="52" rx="7"/><text x="384" y="61" text-anchor="middle">Environment</text><text x="384" y="77" text-anchor="middle" class="small-label">workload · network</text></g><g class="diagram-node node-decide"><rect x="92" y="156" width="75" height="42" rx="6"/><text x="129" y="173" text-anchor="middle">Worker A</text><text x="129" y="186" text-anchor="middle" class="small-label">services</text><rect x="198" y="156" width="75" height="42" rx="6"/><text x="235" y="173" text-anchor="middle">Worker B</text><text x="235" y="186" text-anchor="middle" class="small-label">services</text><rect x="304" y="156" width="75" height="42" rx="6"/><text x="341" y="173" text-anchor="middle">Worker C</text><text x="341" y="186" text-anchor="middle" class="small-label">services</text></g><g class="diagram-node node-evaluate"><rect x="150" y="222" width="179" height="27" rx="5"/><text x="239" y="239" text-anchor="middle">Measure · compare · repeat</text></g><path class="path" d="M236 199v23"/><text class="node-label" x="87" y="139">KUBERNETES TESTBED</text></svg><p class="diagram-caption" aria-live="polite"><strong>Observe the application</strong><span>Service traffic and infrastructure telemetry describe a changing environment.</span></p></div>'''
+def footer():
+    return f"""
+    <footer class="site-footer"><div class="container footer-wrap">
+      <div><a class="footer-name" href="/">Ming Chen</a><span class="footer-place">Melbourne, Australia</span></div>
+      <nav aria-label="Contact and profiles"><a href="mailto:{esc(DATA['email'])}">Email</a>
+      <a href="{esc(DATA['github'])}">GitHub</a><a href="{esc(DATA['linkedin'])}">LinkedIn</a>
+      <a href="{esc(DATA['scholar'])}">Google Scholar</a><a href="/off-duty/">Off duty</a></nav>
+    </div></footer>"""
 
-def project_art(key):
- if key=='idynamics':
-  inner='''<rect x="35" y="32" width="490" height="268" rx="11" fill="#fff" stroke="#cfdfdf"/><path d="M35 64h490" stroke="#dfebeb"/><circle cx="52" cy="49" r="3" fill="#8db3a5"/><circle cx="63" cy="49" r="3" fill="#bfd2cd"/><circle cx="74" cy="49" r="3" fill="#d4e1dd"/><text x="95" y="53" font-size="10" fill="#5b7978" letter-spacing="1.2">iDynamics / experiment design</text><text x="60" y="92" font-size="9" letter-spacing="1" fill="#64817f">CONTROLLED INPUTS</text><rect x="57" y="107" width="112" height="34" rx="5" fill="#eaf3f0" stroke="#d4e4de"/><text x="113" y="128" text-anchor="middle" font-size="11" fill="#2a6456">Workload profiles</text><rect x="57" y="152" width="112" height="34" rx="5" fill="#eaf3f0" stroke="#d4e4de"/><text x="113" y="173" text-anchor="middle" font-size="11" fill="#2a6456">Network dynamics</text><path d="M170 125h24v22h21M170 169h24v-22" fill="none" stroke="#a4c1b6" stroke-width="1.5"/><rect x="215" y="116" width="116" height="62" rx="7" fill="#173f42"/><text x="273" y="142" text-anchor="middle" font-size="12" fill="#fff">Scheduling</text><text x="273" y="159" text-anchor="middle" font-size="10" fill="#bdd9d1">policy evaluation</text><path d="M331 147h24" stroke="#a4c1b6" stroke-width="1.5"/><rect x="355" y="105" width="141" height="84" rx="7" fill="#f5f8f9" stroke="#ccdde0"/><text x="425" y="124" text-anchor="middle" font-size="10" fill="#526e77">Kubernetes testbed</text><g fill="#d9e9e4" stroke="#a5c6ba"><rect x="371" y="138" width="30" height="32" rx="4"/><rect x="410" y="138" width="30" height="32" rx="4"/><rect x="449" y="138" width="30" height="32" rx="4"/></g><g fill="#387e69"><circle cx="381" cy="149" r="3"/><circle cx="391" cy="159" r="3"/><circle cx="420" cy="149" r="3"/><circle cx="430" cy="159" r="3"/><circle cx="459" cy="149" r="3"/><circle cx="469" cy="159" r="3"/></g><path d="M58 213h439" stroke="#e0e9e8"/><text x="60" y="236" font-size="9" letter-spacing="1" fill="#64817f">OBSERVE / COMPARE / REPEAT</text><path d="M60 272l24-7 25 4 25-18 25 6 26-8 26 12 26-5 25-20 25 13 25-5 26 7 25-13 25 5 24-14 27 4 26-12 27 5" fill="none" stroke="#4a8d78" stroke-width="2"/><path d="M60 275h434" stroke="#e4ebeb"/>'''
-  return '<svg viewBox="0 0 560 330" role="img" aria-label="Conceptual iDynamics framework: configurable workloads and network dynamics feed scheduling policy evaluation on a Kubernetes testbed"><g font-family="Arial,sans-serif">'+inner+'</g></svg>'
- if key=='trade':
-  inner='''<rect x="32" y="43" width="148" height="116" rx="9" fill="#fff" stroke="#c8d8e3"/><rect x="221" y="43" width="148" height="116" rx="9" fill="#fff" stroke="#c8d8e3"/><text x="48" y="63" font-size="10" fill="#6b8595">NODE A</text><text x="237" y="63" font-size="10" fill="#6b8595">NODE B</text><g fill="none" stroke="#a9bfd0" stroke-width="1.3"><path d="M90 99h42M90 100l42 31M147 99h107M269 99h45M147 131h152"/><path d="M148 95c40-31 71-30 104 0" stroke="#3b799d" stroke-width="2.7"/></g><g fill="#e4eef5" stroke="#8caec5"><rect x="64" y="84" width="30" height="28" rx="5"/><rect x="131" y="84" width="30" height="28" rx="5"/><rect x="131" y="119" width="30" height="28" rx="5"/><rect x="251" y="84" width="30" height="28" rx="5"/><rect x="308" y="84" width="30" height="28" rx="5"/><rect x="293" y="119" width="30" height="28" rx="5"/></g><text x="200" y="184" text-anchor="middle" font-size="10" fill="#68828f" letter-spacing=".7">TRAFFIC × NETWORK DELAY</text>'''
- elif key=='agentfair':
-  inner='''<rect x="35" y="40" width="89" height="123" rx="9" fill="#fff" stroke="#ddd3e8"/><text x="79" y="70" text-anchor="middle" font-size="10" fill="#7d6a92">Metadata</text><g stroke="#d3c8dd" stroke-width="2"><path d="M54 91h50M54 103h39M54 115h50M54 127h31M54 139h44"/></g><path d="M125 101h33M158 61v82M158 61h22M158 88h22M158 116h22M158 143h22" fill="none" stroke="#c1b1d0" stroke-width="1.5"/><g fill="#fff" stroke="#d6c9e2"><rect x="180" y="45" width="180" height="27" rx="5"/><rect x="180" y="73" width="180" height="27" rx="5"/><rect x="180" y="101" width="180" height="27" rx="5"/><rect x="180" y="129" width="180" height="27" rx="5"/></g><g font-size="11" fill="#78628e"><text x="193" y="63">F</text><text x="193" y="91">A</text><text x="193" y="119">I</text><text x="193" y="147">R</text></g><g font-size="10" fill="#5f5270"><text x="217" y="63">Findable</text><text x="217" y="91">Accessible</text><text x="217" y="119">Interoperable</text><text x="217" y="147">Reusable</text></g><text x="200" y="185" text-anchor="middle" font-size="10" fill="#887798" letter-spacing=".7">CRITERIA · EVIDENCE · CRITIQUE</text>'''
- else:
-  inner='''<path d="M43 40v113h315M43 116h315M43 78h315" fill="none" stroke="#e0d6cb"/><path d="M264 34v126" stroke="#c7b39d" stroke-dasharray="3 4"/><path d="M44 119l18-7 18 3 18-25 18 9 18-33 18 15 18-9 18 16 18-24 18 8 18-24 18 9 18-10" fill="none" stroke="#aa7952" stroke-width="2.3"/><path d="M44 138l18-4 18-12 18 4 18-15 18 7 18-5 18 6 18-17 18 7 18-12 18 4 18-18 18 9" fill="none" stroke="#5c8f81" stroke-width="2.1"/><path d="M278 47l18-7 18 15 18-10 18 5M278 92l18-9 18 6 18-14 18 4" fill="none" stroke="#aa7952" stroke-width="2" stroke-dasharray="4 4"/><path d="M278 92l18-9 18 6 18-14 18 4" fill="none" stroke="#5c8f81" stroke-width="2" stroke-dasharray="4 4"/><text x="295" y="30" text-anchor="middle" font-size="9" fill="#8c7663">FORECAST</text><text x="43" y="181" font-size="10" fill="#8c7663" letter-spacing=".7">RESOURCE FORECASTING · CONCEPT</text>'''
- return '<svg viewBox="0 0 400 205" role="img" aria-label="'+{'trade':'Conceptual illustration of communicating services placed across two nodes','agentfair':'Metadata flows to evaluators for four FAIR dimensions','enbeats':'Illustrative resource time series and forecasting horizon; not experimental data'}[key]+'"><g font-family="Arial,sans-serif">'+inner+'</g></svg>'
 
-def project_links(p):
- links=f'<a class="case-link" href="/projects/{p["id"]}/">Case study</a>'+external(p['paper'],icon('file')+('Preprint' if p['status']=='Preprint' else 'Paper'))
- if p.get('code'): links+=external(p['code'],icon('code')+'Code')
- return links
+def layout(title, description, body, active="", contact=True):
+    name = title + " | Ming Chen" if title else "Ming Chen | Data scientist & systems researcher"
+    profile = {
+        "@context": "https://schema.org", "@type": "Person", "name": "Ming Chen",
+        "url": DATA["site_url"], "jobTitle": "Lead Data Scientist",
+        "worksFor": {"@type": "Organization", "name": "CyterX"},
+        "sameAs": [DATA[k] for k in ("github", "linkedin", "scholar", "orcid")],
+        "alumniOf": {"@type": "CollegeOrUniversity", "name": "The University of Melbourne"},
+    }
+    css = ['styles', 'portfolio']
+    if active == "blog" or active == "off-duty":
+        css.append('writing')
+    if active in ("work", "publications"):
+        css.append('research')
+    if active in ("experience", "cv"):
+        css.append('career')
+    sheets = ''.join(f'<link rel="stylesheet" href="/assets/{key}.css">' for key in css if (SRC/f'{key}.css').is_file())
+    return f"""<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(name)}</title><meta name="description" content="{esc(description)}">
+<meta name="theme-color" content="#253eab"><meta property="og:title" content="{esc(name)}">
+<meta property="og:description" content="{esc(description)}"><meta property="og:type" content="website">
+<meta property="og:image" content="{esc(DATA['site_url'])}/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+{sheets}<script src="/assets/app.js" defer></script>
+<script type="application/ld+json">{json.dumps(profile, ensure_ascii=False)}</script></head>
+<body>{nav(active)}{body}{footer()}</body></html>"""
 
-def project_card(p):
- return f'''<article class="project-card{' featured' if p['id']=='idynamics' else ''}" data-project-area="{p['area']}"><div class="project-art {p['id']}-art">{project_art(p['id'])}</div><div class="project-body"><div class="project-overline"><span>{E(p['tag'])}</span><span class="venue">{E(p['venue'])}</span></div><h3><a href="/projects/{p['id']}/">{E(p['name'])}</a></h3><p class="project-title">{E(p['title'])}</p><p class="project-summary">{E(p['summary'])}</p><ul class="tech-list" aria-label="Technologies">{''.join('<li>'+E(x)+'</li>' for x in p['technologies'])}</ul><div class="project-links">{project_links(p)}</div></div></article>'''
 
-def citation(p):
- kind='inproceedings' if p['id']=='enbeats' else 'article'
- fields={'title':p['paper_title'],'author':p['authors'].replace(', and ', ', ').replace(' and ', ', ').replace(', ', ' and '),'year':p['year']}
- if p['id']=='idynamics':fields.update(journal='IEEE Transactions on Services Computing',doi='10.1109/TSC.2026.3735871',note='Early Access')
- elif p['id']=='trade':fields.update(journal='IEEE Transactions on Parallel and Distributed Systems',volume='37',number='1',pages='76--89',doi='10.1109/TPDS.2025.3626424')
- elif p['id']=='enbeats':fields.update(booktitle='2023 IEEE International Conference on Cloud Computing (CLOUD)',pages='144--154',doi='10.1109/CLOUD60044.2023.00025')
- else:fields.update(journal='arXiv preprint arXiv:'+p.get('arxiv','2607.15781'))
- fields['url']=p['paper']
- return '@'+kind+'{chen'+p['year']+p['id']+',\n'+',\n'.join('  '+k+' = {'+v+'}' for k,v in fields.items())+'\n}'
+def poster():
+    return f"""
+    <figure class="portrait-poster">
+      <div class="court-print" aria-hidden="true"><i></i><b></b></div>
+      <div class="portrait-mat"><img fetchpriority="high" src="/assets/ming-chen-tennis.jpg"
+        width="353" height="480" alt="Ming Chen holding a racket on a tennis court"></div>
+      <figcaption><a href="{PROFILE_SOURCE}">CLOUDS Lab portrait, 2024</a></figcaption>
+    </figure>"""
 
-def publication(p, actions=True):
- authors=E(p['authors']).replace('Ming Chen','<strong>Ming Chen</strong>')
- extras='<br>Ming Chen: co-first and corresponding author.' if p['id']=='agentfair' else ''
- actions_html='<div class="pub-actions">'+external(p['paper'],'Preprint' if p['status']=='Preprint' else 'Paper')+(external(p['code'],'Code') if p.get('code') else '')+f'<button type="button" data-copy-citation="cite-{p["id"]}" aria-label="Copy BibTeX citation for {p["name"]}">Cite</button></div><pre class="sr-only" aria-hidden="true" id="cite-{p["id"]}">{E(citation(p))}</pre>' if actions else ''
- return f'''<article class="publication-item"><div class="publication-year">{p['year']}</div><div><h3><a href="{E(p['paper'])}" target="_blank" rel="noopener noreferrer">{E(p['paper_title'])}</a></h3><p class="publication-authors">{authors}{extras}</p><p class="publication-venue">{E(p['venue'])}{' · '+E(p['status']) if p['status'] not in p['venue'] else ''}</p></div>{actions_html}</article>'''
+
+def hero():
+    return f"""
+    <section class="intro"><div class="container intro-grid">
+      <div class="intro-copy"><p class="location"><span aria-hidden="true"></span>Melbourne, Australia</p>
+        <h1>Ming Chen<span>.</span></h1><p class="intro-role">Data scientist &amp; <br>systems researcher.</p>
+        <p class="intro-text">I’m the Lead Data Scientist for <a href="/projects/hope-ring/">HOPE Ring at CyterX</a>.
+        My PhD at the University of Melbourne explored how to keep cloud services responsive as demand and network conditions change.</p>
+        <div class="intro-actions"><a class="button button-primary" href="#work">Explore my work</a>
+        <a class="intro-cv" href="/cv/">View CV</a></div>
+      </div>{poster()}
+    </div></section>"""
+
+
+def featured_work():
+    entries = [
+        ("wearables", "/projects/hope-ring/", "CyterX · In development", "HOPE Ring",
+         "Customising ring firmware, building the dashboard, iOS app and backend, and evaluating fall detection.",
+         '<div class="hope-art" aria-hidden="true"><span class="hope-device"><i></i></span><div class="signal-path"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>'),
+        ("systems", "/projects/idynamics/", "IEEE TSC · 2026", "iDynamics",
+         "An emulation framework for comparing microservice schedulers under repeatable conditions on a 46-node Kubernetes testbed.",
+         '<div class="figure-art"><img src="/assets/figures/idynamics-framework.webp" width="1700" height="670" alt="Architecture from the iDynamics paper" loading="lazy"></div>'),
+        ("robotics ai", "/projects/nao/", "IEEE ICAR · 2017", "Dialect speech for NAO",
+         "A speech interface that lets a person trigger robot behaviours with six spoken commands.",
+         '<img class="robot-photo" src="/assets/figures/nao-prototype.webp" width="546" height="309" alt="A person beside the NAO robot during the prototype demonstration" loading="lazy">')
+    ]
+    return ''.join(f"""
+        <article class="work-feature" data-project-area="{topics}"><a href="{url}">
+        <div class="work-image {topics.split()[0]}">{art}</div>
+        <div class="feature-content"><p class="work-meta">{esc(meta)}</p><h3>{esc(title)}</h3>
+        <p class="work-desc">{esc(desc)}</p></div></a></article>"""
+        for topics, url, meta, title, desc, art in entries)
+
+
+def work_index():
+    entries = [
+        ("ai", "AgentFAIR", "Research software", "An agent workflow that checks geospatial metadata against FAIR criteria and records the evidence for each assessment.", "/projects/agentfair/"),
+        ("systems", "TraDE", "Cloud systems", "Placing microservices using the traffic between services and network delay between hosts.", "/projects/trade/"),
+        ("systems", "ADASCALE", "Cloud systems", "Choosing when to add service replicas and where to place them under changing demand.", "/projects/adascale/"),
+        ("systems ai", "EN-Beats", "Time-series forecasting", "Forecasting CPU, memory and other cloud resource demands from workload traces.", "/projects/enbeats/"),
+        ("ai", "Transformer training", "ML engineering", "Tracing a model’s training behaviour across 197 controlled seven-epoch experiments.", "/engineering/reproducible-training/"),
+        ("ai", "Telecom network analytics", "Industry R&D", "Studying alarm sequences and network-state changes with telecommunications partners at SIAT.", "/experience/#telecom"),
+        ("robotics", "Cloud robotics", "Systems integration", "Connecting robots to a central server to fuse sensor streams into a shared map.", "/experience/#robotics"),
+    ]
+    rows = ''.join(f"""<article class="index-row" data-project-area="{topics}">
+        <a href="{url}"><span class="index-kind">{esc(kind)}</span><h3>{esc(title)}</h3><p>{esc(desc)}</p></a>
+        </article>""" for topics, title, kind, desc, url in entries)
+    return f'<div class="work-index">{rows}</div>'
+
 
 def home():
-    proof=[('book','IEEE TSC & TPDS','Peer-reviewed systems research'),('nodes','45-worker Kubernetes testbed','Controlled cloud–edge experiments'),('code','Research into working software','Cloud systems · ML · sensor data')]
-    proof_html=''.join(f'<div class="proof-item"><div class="proof-symbol">{icon(i)}</div><div><strong>{a}</strong><span>{b}</span></div></div>' for i,a,b in proof)
-    return layout('', 'Ming Chen is a researcher and engineer in Melbourne, connecting cloud systems, applied AI, reproducible experimentation, and industry collaboration.',f'''<main id="main">
-<section class="hero"><div class="container"><div class="hero-grid"><div><div class="eyebrow">Ming Chen · PhD, University of Melbourne</div><h1>Research ideas.<br><em>Working systems.</em></h1><p class="hero-description">I build and evaluate <strong>cloud and AI systems</strong>.<br>My work connects adaptive infrastructure, evidence-based AI, and reproducible experimentation.</p><div class="button-row"><a href="#work" class="button button-primary">Explore my work</a><a href="/about/" class="button">Meet the researcher</a></div><div class="hero-meta">{icon('pin')} Melbourne, Australia <span aria-hidden="true">·</span> Open to collaboration</div><div class="now-line"><span>Currently</span><a href="/experience/#wearables"> Lead Data Scientist </a><small> Wearable R&D at CyterX </small></div></div>{diagram()}</div><div class="proof-strip">{proof_html}</div></div></section>
-<section class="section work-section" id="work" aria-labelledby="work-title"><div class="container"><div class="section-heading"><div><div class="eyebrow">Selected work</div><h2 id="work-title">Ideas, built and evaluated.</h2></div><p>Research contributions with the systems, implementation decisions, and evidence behind them.</p></div><div class="filter-bar" role="group" aria-label="Filter projects"><button class="filter" data-filter="all" aria-pressed="true">All work</button><button class="filter" data-filter="systems" aria-pressed="false">Cloud & systems</button><button class="filter" data-filter="ai" aria-pressed="false">AI & data</button></div><span id="filter-status" class="sr-only" role="status" aria-live="polite">4 projects shown</span><div class="project-grid">{''.join(project_card(p) for p in PROJECTS)}</div></div></section>
-{practice_preview()}
-<section class="section publication-section" aria-labelledby="publications-title"><div class="container"><div class="section-heading"><div><div class="eyebrow">Research</div><h2 id="publications-title">Selected publications.</h2></div><a href="/publications/" class="text-link">Publications & preprints</a></div><div class="publication-list">{''.join(publication(p) for p in PROJECTS[:2]+[PROJECTS[3]])}</div></div></section>
-{collaboration_preview()}
-<section class="section about-band"><div class="container about-grid"><div><div class="eyebrow">About me</div><h2>A researcher.<br>An engineer.<br>A collaborator.</h2><div class="about-topics"><span>Cloud & edge</span><span>Applied AI</span><span>Research software</span></div></div><div><p>My work has taken me from robot-server systems and telecom analytics to a PhD on dynamic microservices at the University of Melbourne.</p><p>Today, I bring that systems perspective to wearable R&D, AI workflows, teaching, and industry project supervision. I enjoy understanding the idea, building the mechanism, and examining what the evidence supports.</p><a href="/about/" class="text-link" style="margin-top:20px">My background & research interests</a></div></div></section>
-<section class="section" aria-labelledby="notes-title"><div class="container"><div class="section-heading"><div><div class="eyebrow">Research notes</div><h2 id="notes-title">The thinking behind the work.</h2></div><a href="/notes/" class="text-link">Read the notes</a></div>{notes_cards()}</div></section></main>''')
+    filters = ''.join(f'<button type="button" data-filter="{key}" aria-pressed="{str(key=="all").lower()}">{label}</button>' for key, label in TOPICS)
+    return layout("", DESCRIPTION, f"""<main id="main">{hero()}
+    <section id="work" class="work-section portfolio-section"><div class="container">
+      <div class="portfolio-head"><h2>Selected work</h2><a class="section-link" href="/experience/">Full experience</a></div>
+      <div class="topic-filters" hidden role="group" aria-label="Filter work by topic">{filters}</div>
+      <span class="sr-only" id="filter-status" role="status"></span>
+      <div class="feature-grid">{featured_work()}</div>{work_index()}
+    <aside class="partner-strip"><div><h3>Industry project supervision</h3>
+      <p>I’ve supervised 10 University of Melbourne projects involving about 50 postgraduate students, with partners including AURIN, John Holland and Lithodat.</p></div>
+      <a class="section-link" href="/experience/#partners">Explore the collaborations</a></aside>
+    </div></section>
+    <section class="portfolio-section home-reading"><div class="container reading-grid">
+    <div><h2>From the blog</h2><a class="section-link" href="/blog/">All writing</a></div><div>
+    <a class="reading-link" href="/blog/traffic-aware-placement/"><span class="work-meta">Microservices · Scheduling</span><h3>Why traffic volume alone cannot guide service placement</h3></a>
+    <a class="reading-link" href="/blog/reproducible-scheduling-experiments/"><span class="work-meta">Systems · Experimentation</span><h3>Designing a repeatable microservice scheduling experiment</h3></a>
+    </div></div></section></main>""")
 
 
-NOTES=[
- {'slug':'traffic-aware-placement','title':'Why traffic volume alone cannot guide service placement','tag':'Microservices · Scheduling','summary':'A short explanation of why application traffic and the network between hosts need to be considered together.','reading':'4 min read'},
- {'slug':'reproducible-scheduling-experiments','title':'Designing a repeatable microservice scheduling experiment','tag':'Systems · Experimentation','summary':'What to control, what to measure, and what to record when comparing policies under changing conditions.','reading':'5 min read'}
-]
-def notes_cards():
- return '<div class="notes-grid">'+''.join(f'''<article class="note-card"><div class="note-meta">{n['tag']} · {n['reading']}</div><h3><a href="/notes/{n['slug']}/">{n['title']}</a></h3><p>{n['summary']}</p><a class="text-link" href="/notes/{n['slug']}/">Read note</a></article>''' for n in NOTES)+'</div>'
-
-def publications_page():
-    reviewed=[p for p in PROJECTS if p['status']!='Preprint']
-    preprints=[p for p in PROJECTS if p['status']=='Preprint']+DATA['additional_preprints']
-    return layout('Publications','Journal articles, conference papers, and preprints by Ming Chen in cloud systems, microservices, machine learning, agents, and robotics.',f'''<main id="main"><section class="page-hero"><div class="container"><div class="eyebrow">Research output</div><h1>Publications & preprints.</h1><p class="lead">Research on adaptive systems, resource forecasting, agent workflows, operational analytics, and robotics. Peer-reviewed publications and preprints are listed separately.</p><div class="button-row">{external(DATA['scholar'],'Google Scholar','button')}{external(DATA['orcid'],'ORCID','button')}</div></div></section><section class="page-body"><div class="container"><h2 class="section-label">Selected peer-reviewed publications</h2><div class="publication-list">{''.join(publication(p) for p in reviewed)}</div><h2 class="section-label">Earlier peer-reviewed research</h2><div class="publication-list">{earlier_publications()}</div><h2 class="section-label">Preprints</h2><div class="publication-list">{''.join(publication(p) for p in preprints)}</div></div></section></main>''','publications')
-
-
-EARLIER=[
- ('2020','LBNN: Perceiving the State Changes of a Core Telecommunications Network via Linear Bayesian Neural Network','Y. Lin, K. Ye, Ming Chen, N. Deng, T. Wu, and C.-Z. Xu','IEEE ICPADS · pp. 72–80'),
- ('2019','DCSA: Using Density-Based Clustering and Sequential Association Analysis to Predict Alarms in Telecommunication Networks','P. Lin, K. Ye, Ming Chen, and C.-Z. Xu','IEEE ICPADS · pp. 1–8'),
- ('2019','The Constrained GAN with Hybrid Encoding in Predicting Financial Behavior','Y. Zhang, W. Yang, W. Sun, K. Ye, Ming Chen, and C.-Z. Xu','AIMS · pp. 13–27'),
- ('2019','Semi-Supervised Anti-Fraud Models for Cash Pre-Loan in Internet Consumer Finance','W. Sun, Ming Chen, J.-x. Ye, Y. Zhang, C.-Z. Xu, Y. Zhang, Y. Wang, W. Wu, P. Zhang, and F. Qu','IEEE ICPS · pp. 635–640'),
- ('2017','A Novel Approach of System Design for Dialect Speech Interaction with NAO Robot','Ming Chen, Lujia Wang, Cheng-Zhong Xu, and Renfa Li','IEEE ICAR · pp. 476–481')
-]
-def earlier_publications():
- dois=['10.1109/ICPADS51040.2020.00020','10.1109/ICPADS47876.2019.00010','10.1007/978-3-030-23367-9_2','10.1109/ICPHYS.2019.8780344','10.1109/ICAR.2017.8023652']
- return ''.join(f'<article class="publication-item"><span class="publication-year">{year}</span><div><h3>{external("https://doi.org/"+doi,E(title))}</h3><p class="publication-authors">{E(authors).replace("Ming Chen","<strong>Ming Chen</strong>")}</p><p class="publication-venue">{E(venue)}</p></div></article>' for (year,title,authors,venue),doi in zip(EARLIER,dois))
-
-def case_page(p):
- metric=f'''<div class="metric-panel{' one-metric' if not p.get('secondary_metric') else ''}"><div><strong>{E(p['metric'])}</strong><span>{E(p['metric_label'])}</span></div>'''+(f'<div><strong>{p["secondary_metric"]}</strong><span>{p["secondary_label"]}</span></div>' if p.get('secondary_metric') else '')+'</div>'
- screenshot_html=(f'<figure class="research-screenshot"><a href="{p["screenshot"]}" target="_blank" rel="noopener noreferrer"><img src="{p["screenshot"]}" alt="AgentFAIR dashboard displaying an example dataset assessment and FAIR dimension analysis" loading="lazy" width="2714" height="1480"></a><figcaption>{E(p["screenshot_caption"])}</figcaption></figure>' if p.get('screenshot') else '')
- decision_html=''.join(f'<div class="decision"><h3>{E(title)}</h3><p>{E(copy)}</p></div>' for title,copy in p['decisions'])
- resource_buttons=external(p['paper'],('Read preprint' if p['id']=='agentfair' else 'Read paper'),'button button-primary')+(external(p['code'],'Explore code','button') if p.get('code') else '')+(external(p['pdf'],'Author PDF','button') if p.get('pdf') else '')
- return layout(p['name'],p['summary'],f'''<main id="main"><section class="page-hero"><div class="container"><div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/#work">Selected work</a><span>/</span><span>{p['name']}</span></div><div class="project-hero-grid"><div><div class="eyebrow">{E(p['tag'])}</div><h1>{p['name']}</h1><p class="lead">{E(p['summary'])}</p><div class="case-meta"><span>{E(p['venue'])}</span><span>·</span><span>{E(p['status'])}</span></div><div class="button-row">{resource_buttons}</div></div><div class="project-hero-art {p['id']}-art">{project_art(p['id'])}</div></div></div></section><section class="page-body"><div class="container case-body"><aside class="case-sidebar" aria-label="On this page"><span>On this page</span><a href="#problem">The problem</a><a href="#contribution">My contribution</a><a href="#decisions">Design decisions</a><a href="#evaluation">Evaluation</a><a href="#limitations">Limitations</a><a href="#resources">Paper & resources</a></aside><div class="prose"><h2 id="problem">The problem</h2><p>{E(p['problem'])}</p><h2 id="contribution">My contribution</h2><p>{E(p['contribution'])}</p><h2 id="decisions">Design decisions</h2>{decision_html}<h2 id="evaluation">Evaluation & outcomes</h2><p>{E(p['result'])}</p>{metric}{screenshot_html}<h2 id="limitations">What the results depend on</h2><p>{E(p['limitation'])}</p><h2 id="resources">Paper & resources</h2><p><strong>{E(p['paper_title'])}</strong></p><p>{E(p['authors'])}<br>{E(p['venue'])} · {E(p['status'])}</p><div class="button-row">{resource_buttons}</div><p class="source-note">This page summarizes the linked research and software. Diagrams on this website are explanatory illustrations; reported measurements come from the cited paper or project documentation.</p><div class="related-work"><a href="/#work">All projects</a><a href="/publications/">Publications</a></div></div></div></section></main>''','work')
-
-EXPERIENCE=[(item['role'],item['organization'],item['date'],item['summary']) for item in DATA['experience']]
-
-def experiences():
-    return ''.join(f'<article class="experience-item" id="{item["id"]}"><div class="experience-date">{E(item["date"])}</div><div><h3>{E(item["role"])}</h3><div class="org">{E(item["organization"])}</div><div class="date">{E(item["type"])}</div><p>{E(item["summary"])}</p></div></article>' for item in DATA['experience'])
+def about():
+    recognitions = ''.join(f'<li><span>{esc(item["year"])}</span><div><strong>{esc(item["title"])}</strong><p>{esc(item["context"])}</p></div></li>' for item in DATA['recognition'])
+    return layout("About", "Ming Chen’s path from robotics and telecom research in Shenzhen to cloud systems, teaching and wearable sensing in Melbourne.", f"""
+    <main id="main"><section class="page-hero"><div class="container"><p class="eyebrow">About</p>
+    <h1>From Shenzhen<br>to Melbourne.</h1><p class="lead">I’m Ming, a data scientist and systems researcher. I started out making robots listen and share maps. Today I work on a ring that senses motion.</p></div></section>
+    <div class="container about-layout"><aside class="about-facts"><h2>Ming Chen</h2>
+    <p>Lead Data Scientist, CyterX<br>Melbourne, Australia</p><a class="button button-primary" href="/cv/">View CV</a>
+    <a class="section-link" href="mailto:{esc(DATA['email'])}">Get in touch</a></aside>
+    <article class="prose about-copy">
+    <h2 id="research-interests">From sensors to systems</h2><p>As an engineering student at Hunan University, I worked on dialect speech interaction with a NAO robot. At the Shenzhen Institutes of Advanced Technology, Chinese Academy of Sciences, I connected ROS robots to a server that fused their sensor data into a shared map.</p>
+    <p>I went on to lead telecommunications and smart-finance R&amp;D projects at SIAT. Working with operators meant interpreting alarms and network measurements alongside the people responsible for those systems.</p>
+    <h2>Doctoral research</h2><p>At the University of Melbourne’s qCLOUDS Lab, I studied microservices under changing workloads and network conditions. My work moved from forecasting resource demand to deciding where services should run and building experiments that could replay those changes.</p>
+    <p>My PhD was supervised by Rajkumar Buyya, Maria Rodriguez Read and Muhammed Tawfiqul Islam.</p><p><a href="/publications/">Read the papers and thesis</a></p>
+    <h2>Work in Melbourne</h2><p>At CyterX I lead data science for HOPE Ring, working across firmware, sensor capture, the iOS app and backend services to develop and evaluate fall detection. I also teach at Monash University and supervise industry-partner data science projects at the University of Melbourne.</p>
+    <p><a href="/experience/">Career, teaching and collaborations</a></p>
+    <h2>Education</h2><dl class="degrees"><dt>PhD in Engineering and IT (Computer Science)</dt><dd>University of Melbourne · 2022–2026</dd><dt>BEng (Hons) in Intelligence Science and Technology</dt><dd>Hunan University · 2012–2016</dd></dl>
+    <h2>Selected recognition</h2><ul class="honours">{recognitions}</ul>
+    <h2>Outside work</h2><p>I enjoy tennis, table tennis, pool and running. There’s a small <a href="/off-duty/">Off duty collection</a> here for lighter reading.</p>
+    </article></div></main>""", "about")
 
 
-def about_page():
-    return layout('About','Ming Chen’s research interests, personal background, education, and recognition across cloud systems, AI, robotics, and industry collaboration.',f'''<main id="main"><section class="page-hero"><div class="container"><div class="eyebrow">The person behind the work</div><h1>Curious about ideas.<br>Committed to making them work.</h1><p class="lead">I’m Ming, a computer scientist in Melbourne, Australia. I study and build systems that make decisions under changing workloads, incomplete information, and practical resource constraints.</p></div></section>
-<section class="page-body"><div class="container about-page-grid"><div class="prose"><p>My route into this work began with robots: speech interaction with a NAO robot, then cloud robotics and real-time multi-robot map fusion at the Shenzhen Institutes of Advanced Technology (SIAT), Chinese Academy of Sciences. Working across sensors, networks, and central computing made the system around a learning method just as interesting to me as the method itself.</p><p>I later led telecommunications and smart-finance R&D projects at SIAT. That experience connected predictive modeling with operational data, industry requirements, and the work of coordinating a technical team.</p><p>During my PhD at the University of Melbourne, I focused on demand prediction and resource management for microservices under dynamics, like varying workloads and uncertain networks. I developed forecasting and scheduling methods, implemented research software, and built controlled Kubernetes experiments to examine how those methods behave when conditions change in self-built Kubernetes clusters.</p><p>I now work as the Lead Data Scientist on smart wearables at CyterX. Alongside this, I teach mathematics at Monash University and supervise industry data science projects for postgraduate students at the University of Melbourne.</p><div class="button-row"><a class="button button-primary" href="/experience/">Experience & collaborations</a><a class="button" href="/cv/">View CV</a></div>
-<h2 id="research-interests">The questions I work on</h2><p>{E(DATA['research_profile'])}</p>{research_directions()}
-<h2>How I approach the work</h2><div class="working-principles"><div><h3>Start with the decision.</h3><p>Clarify who needs the result, what action it supports, and which constraints matter.</p></div><div><h3>Build something inspectable.</h3><p>Keep configurations, interfaces, data assumptions, and experimental records clear enough for another person to examine.</p></div><div><h3>Evaluate the whole system.</h3><p>Connect algorithm behavior to measurements, implementation costs, and the conditions attached to the conclusion.</p></div></div>
-<h2>Education</h2><article class="education-entry"><h3>PhD · Engineering and IT (Computer Science)</h3><p>The University of Melbourne · March 2022–April 2026<br>School of Computing and Information Systems · CLOUDS Laboratory</p><p class="education-thesis">Thesis: <a href="https://clouds.cis.unimelb.edu.au/students/MingPhDThesis2025.pdf" target="_blank" rel="noopener noreferrer">Demand Prediction and Service Scaling Methods for Microservices in Dynamic Computing Environments</a></p><p>Supervisor: Rajkumar Buyya. Co-supervisors: Maria Rodriguez Read and Muhammed Tawfiqul Islam.</p></article><article class="education-entry"><h3>BEng (Hons) · Intelligence Science and Technology</h3><p>Hunan University · September 2012–June 2016<br>Outstanding Undergraduate Thesis.</p></article>
-<h2>Selected recognition</h2>{recognition_list()}
-<h2>Beyond the keyboard</h2><p>I enjoy tennis, table tennis, pool, and running.</p><div class="personal-interests"><span>Tennis</span><span>Table tennis</span><span>Pool</span><span>Running</span></div></div>
-<aside class="profile-panel"><div class="profile-monogram" aria-hidden="true">MC<span>.</span></div><h2>Ming Chen</h2><p class="profile-tagline">Researcher & engineer<br>Cloud and AI systems</p><dl><dt>Based in</dt><dd>Melbourne, Australia</dd><dt>Currently</dt><dd>Data Scientist · CyterX<br>Wearable R&D · Part-time</dd><dt>Education</dt><dd>PhD, University of Melbourne<br>BEng (Hons), Hunan University</dd><dt>Working across</dt><dd>Cloud & edge infrastructure<br>Evidence-based AI<br>Reproducible ML engineering</dd><dt>Email</dt><dd><a href="mailto:{DATA['email']}">{DATA['email']}</a></dd><dt>Elsewhere</dt><dd>{external(DATA['github'],'GitHub')} · {external(DATA['linkedin'],'LinkedIn')}<br>{external(DATA['scholar'],'Google Scholar')} · {external(DATA['orcid'],'ORCID')}</dd></dl><div class="button-row"><a class="button" href="/downloads/ming-chen-cv.pdf" download>Download CV</a></div></aside></div></section></main>''','about')
+def build(target):
+    from career import write_career
+    from research import write_research
+    from writing import write_writing
+
+    pages = []
+
+    def write_page(relative, content):
+        path = target / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        if path.name == "index.html" and not relative.startswith("notes/"):
+            pages.append("/" + relative.removesuffix("index.html"))
+
+    assets = target / "assets"
+    assets.mkdir()
+    for path in (SRC / "static").iterdir():
+        if path.name == "ming-chen-cv.pdf":
+            downloads = target / "downloads"
+            downloads.mkdir(exist_ok=True)
+            shutil.copy2(path, downloads / path.name)
+        elif path.is_dir():
+            shutil.copytree(path, assets / path.name)
+        else:
+            shutil.copy2(path, assets / path.name)
+    for path in [*SRC.glob("*.css"), SRC / "app.js", SRC / "content.json"]:
+        shutil.copy2(path, assets / path.name)
+    write_page("index.html", home())
+    write_page("about/index.html", about())
+    write_research(write_page, layout, DATA)
+    write_career(write_page, layout, DATA)
+    write_writing(write_page, layout)
+    write_page("404.html", layout("Page not found", "Find your way back to Ming Chen’s portfolio.", """
+        <main id="main"><section class="page-hero"><div class="container"><p class="eyebrow">404</p><h1>Page not found.</h1>
+        <p class="lead">The page may have moved. Browse the work index or find an article in the blog.</p><div class="button-row">
+        <a class="button button-primary" href="/#work">Selected work</a><a class="button" href="/blog/">Blog</a></div></div></section></main>"""))
+    root = ElementTree.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
+    for url in sorted(pages):
+        ElementTree.SubElement(ElementTree.SubElement(root, 'url'), 'loc').text = DATA['site_url'] + url
+    ElementTree.ElementTree(root).write(target / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+    write_page("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {DATA['site_url']}/sitemap.xml\n")
 
 
-def notes_page():
- return layout('Research notes','Short explanations of the ideas behind Ming Chen’s research in cloud systems and reproducible experimentation.',f'''<main id="main"><section class="page-hero"><div class="container"><div class="eyebrow">Thinking in public</div><h1>Notes from the work.</h1><p class="lead">Short explanations of the ideas behind my research, from microservice placement to repeatable systems experiments.</p></div></section><section class="page-body"><div class="container">{notes_cards()}</div></section></main>''','notes')
-
-def note_page(n):
- if n['slug']=='traffic-aware-placement':
-  body='''<p>Microservice applications spend part of their time communicating. When two services run on different hosts, their interaction crosses a network whose behavior can change. A placement decision therefore has to connect two views: the application’s communication pattern and the infrastructure carrying it.</p><h2>Traffic describes demand on a path</h2><p>A call graph tells us which services interact. Adding traffic volume tells us which interactions are likely to matter most. A pair of services that exchanges large responses can have a different communication profile from a pair that sends small requests frequently.</p><p>However, traffic alone does not tell us what an interaction costs on a particular placement. The same two services can experience different delays depending on the hosts assigned to them.</p><h2>The network gives traffic a location-dependent cost</h2><p>A useful simplified objective weights inter-service traffic by the delay between the hosts carrying that traffic. This is an optimization proxy: it helps compare candidate placements, while the application’s measured response time remains an outcome to evaluate.</p><div class="article-flow"><div><strong>Application view</strong><span>Who communicates, in which direction, and with how much traffic?</span></div><div><strong>Infrastructure view</strong><span>Which hosts are involved, and what network conditions connect them?</span></div><div><strong>Placement decision</strong><span>Which feasible assignment reduces communication cost?</span></div></div><h2>Direction matters</h2><p>A small request can trigger a large response. Retry behavior, acknowledgments, and back-pressure can also make the two directions behave differently. Modeling each direction explicitly avoids assuming that every interaction is symmetric.</p><p>TraDE incorporates forward and reverse traffic into its communication objective. This gives the scheduler a way to reason about asymmetry instead of collapsing the interaction into a single unqualified edge.</p><h2>Adaptation still needs a reason to move</h2><p>Even a better placement has an execution cost. A scheduler needs to consider resource feasibility, measurement quality, and the disruption associated with moving services. The question is whether a placement change produces a useful application-level benefit under the conditions being observed.</p><div class="article-callout">The research question connects traffic, network conditions, feasible placement, and measured application behavior.</div><p>This note introduces the intuition behind <a href="/projects/trade/">TraDE</a>. The <a href="https://doi.org/10.1109/TPDS.2025.3626424" target="_blank" rel="noopener noreferrer">paper</a> provides the model, scheduling method, and experimental evaluation.</p>'''
- else:
-  body='''<p>Two scheduling policies can appear to disagree simply because they experienced different workloads or network conditions. A repeatable experiment makes those conditions explicit so that the comparison is easier to interpret.</p><h2>Define the scenario before comparing policies</h2><p>Start with the application, workload, infrastructure, and behavior you want to study. Record what changes, when it changes, and which conditions remain fixed across policy runs.</p><ul><li>Application version, deployment configuration, and resource requests.</li><li>Request rates, request mix, replay duration, and workload generation settings.</li><li>Network delay, bandwidth settings, topology, and the timing of changes.</li><li>Policy settings, initialization, measurement windows, and run order.</li></ul><h2>Check that the intended conditions actually happened</h2><p>A configured delay is an input to the emulation mechanism. The delay experienced by an application is a measurement. Validating the relationship between them is part of evaluating the experimental environment.</p><p>The same applies to bandwidth limits and workload generation. If an intended input is not achieved, the experiment may still produce a result, but it answers a different question from the one originally posed.</p><h2>Measure the application and the mechanism</h2><div class="article-flow"><div><strong>Inputs</strong><span>Workloads, network conditions, deployment state, and policy settings.</span></div><div><strong>Mechanism</strong><span>Telemetry, emulation accuracy, decision behavior, and scheduling overhead.</span></div><div><strong>Outcomes</strong><span>Response time, throughput, successful requests, and resource behavior.</span></div></div><p>Application response time describes what users experience. Scheduler overhead and migration behavior help explain how the policy produced that result. Emulation accuracy helps establish what environment the policy was actually tested in.</p><h2>Preserve enough context to repeat the comparison</h2><p>Keep configuration, code versions, raw observations, analysis scripts, and the interpretation of each metric together. Repeating a run is most useful when the next reader can understand both the experiment and the conditions attached to its conclusions.</p><div class="article-callout">Reproducibility is a property of the complete experimental workflow: the scenario, the mechanism, the measurements, and their recorded context.</div><p>These concerns motivate <a href="/projects/idynamics/">iDynamics</a>, a framework for evaluating microservice scheduling under controllable cloud–edge dynamics. See the <a href="https://doi.org/10.1109/TSC.2026.3735871" target="_blank" rel="noopener noreferrer">paper</a> and <a href="https://github.com/Cloudslab/iDynamics" target="_blank" rel="noopener noreferrer">implementation</a> for the research framework.</p>'''
- return layout(n['title'],n['summary'],f'''<main id="main"><section class="page-hero"><div class="container article-shell"><div class="breadcrumbs"><a href="/notes/">Research notes</a><span>/</span><span>Explanatory note</span></div><div class="article-header"><div class="note-meta">{n['tag']} · {n['reading']}</div><h1>{n['title']}</h1><p class="lead">{n['summary']}</p></div><article class="prose">{body}<p class="source-note">An explanatory summary of the linked research. Published on this website in November 2026.</p><div class="related-work"><a href="/notes/">All notes</a><a href="/#work">Explore the research</a></div></article></div></section></main>''','notes')
-
-def cv_page():
-    project_pubs=PROJECTS+DATA['additional_preprints']
-    recognitions=''.join('<li>'+E(item['title'])+' · '+E(item['context'])+' · '+item['year']+'</li>' for item in DATA['recognition'])
-    partners=''.join('<li><strong>'+E(item['partner'])+':</strong> '+E(item['summary'])+'</li>' for item in DATA['collaborations'])
-    return layout('Curriculum vitae','Ming Chen’s curriculum vitae: current wearable R&D, cloud and AI research, professional experience, industry supervision, publications, and teaching.',f'''<main id="main"><section class="page-hero"><div class="container cv-layout"><div class="cv-header"><div><div class="eyebrow">Curriculum vitae</div><h1>Ming Chen</h1><p class="lead">Researcher & engineer in cloud and AI systems</p><p style="font-size:14px;color:var(--muted);margin-top:15px">Melbourne, Australia · <a href="mailto:{DATA['email']}">{DATA['email']}</a></p></div><div class="button-row print-hide"><a class="button button-primary" href="/downloads/ming-chen-cv.pdf" download>Download PDF</a><button class="button" type="button" data-print>{icon('print')} Print / save PDF</button></div></div></div></section><section class="page-body"><div class="container cv-layout"><h2>Research profile</h2><p>{E(DATA['research_profile'])}</p><h2>Education</h2><h3>PhD · Engineering and IT (Computer Science) · The University of Melbourne</h3><p>March 2022–April 2026 · School of Computing and Information Systems<br>Thesis: <em>Demand Prediction and Service Scaling Methods for Microservices in Dynamic Computing Environments</em><br>Supervisor: Rajkumar Buyya; co-supervisors: Maria Rodriguez Read and Muhammed Tawfiqul Islam.</p><h3>BEng (Hons), Intelligence Science and Technology · Hunan University</h3><p>September 2012–June 2016 · Outstanding Undergraduate Thesis.</p><h2>Research & professional experience</h2>{experiences()}<h2>Selected publications & preprints</h2><div class="publication-list">{''.join(publication(p) for p in project_pubs)}</div><h2>Industry collaboration & supervision</h2><p>Supervised 10 partner-facing Master of Data Science projects involving approximately 50 postgraduate students. Responsibilities included problem formulation, method selection, technical review, evaluation, partner demonstrations, and handover.</p><ul>{partners}</ul><h2>Teaching</h2>{teaching_entries()}<h2>ML engineering</h2><h3>Reproducible Transformer training · Mainrun assessment study</h3><p>Implemented a modular training pipeline and completed 197 seven-epoch experiments with pinned inputs, configuration validation, evaluation-invariant checks, and CPU/CUDA numerical verification. Validation was reused during development.</p><h2>Technical skills</h2><p><strong>Programming:</strong> Python, Java, C/C++, MATLAB.<br><strong>Systems:</strong> Kubernetes, Docker, Linux, Istio, Prometheus, Grafana, cloud–edge computing, microservices, networking, ROS.<br><strong>AI & data:</strong> PyTorch, time-series forecasting, ensemble learning, anomaly prediction, RAG, LangGraph, FastAPI, SQLite, and LLM-agent workflows.<br><strong>Research practice:</strong> experimental design, reproducible benchmarking, numerical verification, technical writing, teaching, mentoring, and stakeholder communication.</p><h2>Selected recognition</h2><ul>{recognitions}</ul><h2>Profiles & contact</h2><p>{external(DATA['github'],'GitHub')} · {external(DATA['linkedin'],'LinkedIn')} · {external(DATA['scholar'],'Google Scholar')} · {external(DATA['orcid'],'ORCID')}<br><a href="mailto:{DATA['email']}">{DATA['email']}</a></p><p class="source-note">General web CV · Updated November 2026. The Publications page and Google Scholar provide the wider publication record.</p></div></section></main>''','cv',contact=False)
-
-
-def write_page(relative, content):
- target=OUT/relative;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(content)
-
-def practice_preview():
-    entries=[
-      ('Current work','Wearable algorithms & data quality','Reproducible analysis and verification tools at CyterX, connecting sensor data, timing, and evaluation design.','/experience/#wearables','Current role'),
-      ('ML engineering','Reproducible Transformer training','A controlled assessment study: 197 seven-epoch experiments, modular Python software, and CPU/CUDA verification.','/engineering/reproducible-training/','Engineering case study'),
-      ('Systems integration','Cloud robotics & sensor fusion','Linux, Docker, and ROS pipelines connecting multiple robots to shared computing and real-time map fusion.','/experience/#robotics','Engineering background')
-    ]
-    rows=''.join(f'<article class="practice-row"><div class="practice-tag">{tag}</div><div><h3><a href="{url}">{title}</a></h3><p>{copy}</p></div><a class="text-link" href="{url}">{label}</a></article>' for tag,title,copy,url,label in entries)
-    return f'<section class="section practice-section" aria-labelledby="practice-title"><div class="container"><div class="section-heading"><div><div class="eyebrow">Engineering in practice</div><h2 id="practice-title">Beyond the research paper.</h2></div><p>Building software, working with real data, and connecting methods to physical and operational systems.</p></div><div class="practice-list">{rows}</div></div></section>'
-
-
-def collaboration_preview():
-    return '''<section class="section collaboration-band" aria-labelledby="collaboration-title"><div class="container collaboration-grid"><div><div class="eyebrow">People & applied problems</div><h2 id="collaboration-title">Good systems start<br>with a clear question.</h2><p>I help student teams turn industry briefs i
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+        target = Path(tmp)
+        build(target)
+        OUT.mkdir(exist_ok=True)
+        shutil.copytree(target, OUT, dirs_exist_ok=True)
+        for path in OUT.rglob("*"):
+            if path.is_file() and not (target / path.relative_to(OUT)).exists():
+                path.unlink()
+    print(f"Built {sum(1 for _ in OUT.rglob('*.html'))} pages in {OUT}")

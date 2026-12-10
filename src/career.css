@@ -1,0 +1,64 @@
+.career-page { color: var(--ink, #172d39); }
+.career-hero { padding-block: clamp(2.8rem,6vw,5.4rem) 2.4rem; border-bottom: 1px solid var(--line,#ccd7d5); }
+.career-hero h1 { margin: 0 0 1rem; max-width: 20ch; font-size: clamp(2.7rem,6vw,5.1rem); line-height: 1.04; letter-spacing: -.045em; }
+.career-hero p:not(.career-meta) { font-size: clamp(1.1rem,2vw,1.32rem); max-width: 61ch; line-height: 1.55; margin: 0; }
+.career-jumps, .career-actions { display: flex; flex-wrap: wrap; gap: .65rem 1.3rem; align-items: center; margin-top: 1.5rem; }
+.career-page a:not(.button) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .23em; }
+.career-jumps a,.career-back,.career-meta,.career-related,.career-org,.career-role-meta { font-size:.92rem; }
+.career-back,.career-hero .career-meta { margin-bottom: .9rem; }
+.career-jumps a,.career-back a,.career-related a,.career-content a:not(.button) { color: var(--accent, var(--teal-dark,#21554c)); }
+.career-content { padding-block: .5rem 4rem; }
+.career-content section { padding-block: clamp(1.8rem,4vw,3.2rem); }
+.career-page :is(section,article)[id] { scroll-margin-top: 6rem; }
+.career-content section + section { border-top: 1px solid var(--line,#ccd7d5); }
+.career-content h2 { font-size: clamp(1.8rem,3vw,2.55rem); margin: 0 0 1.25rem; line-height: 1.15; letter-spacing:-.025em; }
+.career-content h3 { font-size: clamp(1.15rem,2vw,1.45rem); margin: 0 0 .45rem; line-height: 1.25; }
+.career-content p,.career-content li { max-width: 69ch; }
+.career-content p { margin: 0; }
+.career-content p + p { margin-top:.65rem; }
+.career-role { display: grid; grid-template-columns: minmax(12rem,.52fr) minmax(0,1.48fr); gap: 1.2rem 3rem; border-top: 1px solid var(--line,#ccd7d5); padding: 1.6rem 0; }
+.career-role-meta p,.career-org,.career-facts dt,.career-meta,.career-back { color: var(--muted,#495866); }
+.career-role-meta span { display: block; font-size:.83rem; margin-top:.3rem; }
+.career-role .career-org { margin: 0 0 .7rem; }
+.career-related { margin-top: .8rem; }
+.career-aside { border-left: 3px solid var(--accent,var(--teal,#297568)); padding: .55rem 1.4rem; margin: .4rem 0 1.6rem; }
+.career-aside a,.career-partner a { display: inline-block; margin-top: .65rem; }
+.career-partners,.career-teaching { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 2.6rem; }
+.career-teaching { grid-template-columns: repeat(3,minmax(0,1fr)); column-gap: 1.8rem; }
+.career-partner,.career-teaching article { padding: 1.2rem 0; border-top: 1px solid var(--line,#ccd7d5); }
+.career-partner .career-meta,.career-teaching .career-meta { font-weight: 600; margin-bottom: .4rem; }
+.career-intro { margin-bottom:1.4rem!important; }
+.career-case { max-width: 52rem; }
+.career-facts { display: flex; flex-wrap: wrap; gap: 1rem clamp(1.3rem,5vw,4.5rem); margin: 0; padding: 1.5rem 0; border-bottom:1px solid var(--line,#ccd7d5); }
+.career-facts dt { font-size:.87rem; }
+.career-facts dd,.career-workstreams dd { margin:0; }
+.career-facts dd { font-weight:600; }
+.career-workstreams { margin: 0; }
+.career-workstreams div { display: grid; grid-template-columns: minmax(8.4rem,.55fr) minmax(0,1.45fr); gap:.35rem 1.3rem; border-top: 1px solid var(--line,#ccd7d5); padding: 1.1rem 0; }
+.career-workstreams dt { font-weight:650; }
+.career-cv .career-content { max-width:61rem; }
+.career-cv p + h3 { margin-top:1.35rem; }
+.career-content ul { padding-left:1.25rem; }
+.career-content li + li { margin-top:.45rem; }
+.career-paper-list li + li { margin-top:1.1rem; }
+@media(max-width:700px) {
+ .career-teaching,.career-partners,.career-role,.career-workstreams div { grid-template-columns:1fr; }
+ .career-role { gap:.65rem; }
+ .career-role-meta span { display:inline; }
+ .career-role-meta p { display:inline; margin-right:.4rem; }
+ .career-facts { gap:1rem 1.8rem; }
+ .career-hero { padding-block: 2.5rem 1.8rem; }
+}
+@media print {
+ .career-page .career-actions,.career-page .career-jumps { display:none; }
+ .career-cv .career-hero,.career-cv .career-content section,.career-cv .career-teaching article { padding-block:.4rem; }
+ .career-cv .container { width:100%; max-width:none; }
+ .career-cv .career-role { display:block; padding:.5rem 0; }
+ .career-cv :is(.career-role,.career-paper-list li,.career-teaching article) { break-inside:avoid; }
+ .career-cv .career-teaching { display:block; }
+}
+.career-citation { font-size: .92rem; margin-top:.25rem; }
+.career-citation summary { cursor:pointer; width:fit-content; color:var(--accent,#253eab); text-decoration:underline; text-underline-offset:.23em; }
+.career-citation pre { padding:.9rem; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--paper,#f3f4f6); }
+.career-citation button { padding:.3rem .7rem; border:1px solid var(--line,#ccd7d5); background:white; color:var(--ink,#151b24); border-radius:.3rem; }
+@media print { .career-citation {display:none;} }

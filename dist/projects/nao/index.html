@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAO speech interaction | Ming Chen</title><meta name="description" content="A spoken command made a NAO robot move, talk or dance. This undergraduate project connected microphones, a speech recognizer and physical robot behaviors.">
+<meta name="theme-color" content="#253eab"><meta property="og:title" content="NAO speech interaction | Ming Chen">
+<meta property="og:description" content="A spoken command made a NAO robot move, talk or dance. This undergraduate project connected microphones, a speech recognizer and physical robot behaviors."><meta property="og:type" content="website">
+<meta property="og:image" content="https://mingchen-github.github.io/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/styles.css"><link rel="stylesheet" href="/assets/portfolio.css"><link rel="stylesheet" href="/assets/research.css"><script src="/assets/app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Ming Chen", "url": "https://mingchen-github.github.io", "jobTitle": "Lead Data Scientist", "worksFor": {"@type": "Organization", "name": "CyterX"}, "sameAs": ["https://github.com/MingCHEN-Github", "https://www.linkedin.com/in/ming-chen-6056b4b9/", "https://scholar.google.com.au/citations?user=KGdnd20AAAAJ&hl=en", "https://orcid.org/0000-0002-6120-6630"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The University of Melbourne"}}</script></head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="container header-inner">
+      <a class="home-brand" href="/" aria-label="Ming Chen homepage"><span class="monogram" aria-hidden="true">mc</span>Ming Chen</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav class="nav-links" id="primary-navigation" aria-label="Main navigation"><a href="/#work" aria-current="page">Work</a><a href="/experience/">Experience</a><a href="/publications/">Publications</a><a href="/blog/">Blog</a><a href="/about/">About</a><a href="/cv/" class="cv-nav">CV</a></nav>
+    </div></header><main id="main" class="research-page"><header class="rs-hero">
+      <div class="container"><nav aria-label="Breadcrumb" class="rs-breadcrumb">
+      <a href="/#work">Selected work</a><span aria-hidden="true">/</span>Speech and robotics</nav>
+      <div class="rs-case-intro"><div><p class="rs-meta">IEEE ICAR · 2017 · NAO speech interaction</p>
+      <h1>Make a humanoid robot act on spoken commands</h1><p class="rs-intro">A spoken command made a NAO robot move, talk or dance. This undergraduate project connected microphones, a speech recognizer and physical robot behaviors.</p>
+      <div class="rs-links"><a href="https://doi.org/10.1109/ICAR.2017.8023652">Read paper</a></div></div><figure class="rs-figure">
+      <a href="/assets/figures/nao-prototype.webp" aria-label="View full-size figure from NAO speech interaction">
+        <img src="/assets/figures/nao-prototype.webp" alt="Demonstration of the NAO humanoid robot standing on a table beside the experimenter." width="546" height="309"></a>
+      <figcaption>The prototype used NAO’s microphones to capture commands and its programmed behaviors to turn the recognition result into movement. <a href="https://doi.org/10.1109/ICAR.2017.8023652">Fig. 8 in the paper</a></figcaption></figure></div></div></header>
+      <div class="container rs-case-grid"><aside class="rs-facts" aria-label="Study details">
+        <dl><dt>Research area</dt><dd>Speech and robotics</dd><dt>Evaluation setting</dt><dd>Six commands, 90 utterances</dd><dt>Measurement</dt><dd>Four-fold recognition accuracy</dd><dt>Tools and methods</dt><dd>MATLAB, Python, Speech recognition, Choregraphe</dd></dl></aside>
+      <article class="rs-article"><section><h2 id="problem">The problem</h2><p>A robot has to convert a variable audio signal into a specific action. For a small vocabulary of dialect commands, that meant identifying useful speech features and making the recognition result reach the robot reliably.</p></section>
+        <section><h2 id="contribution">My contribution</h2><p>I designed a prototype that recorded speech through NAO’s microphones, recognized one of six commands on a computer, and sent the result back to the robot. I combined Gaussian mixture models with hidden Markov models and programmed the corresponding movements and interactions.</p>
+        </section>
+        <section><h2 id="decisions">Design decisions</h2><div class="rs-decisions"><div><h3>Process the audio off the robot</h3><p>A computer handled feature extraction and classification, while the robot recorded audio and executed the selected behavior.</p></div><div><h3>Test the vocabulary directly</h3><p>I collected fifteen utterances for each of six commands and varied the acoustic model parameters in four-fold cross-validation.</p></div></div></section>
+        <section><h2 id="evaluation">Evaluation</h2><p>The paper reports 98.3% recognition for the best tested configuration on the 90 collected utterances. The prototype demonstrated the full path from a spoken command to a physical response.</p>
+        <p class="rs-evidence"><a href="https://doi.org/10.1109/ICAR.2017.8023652">Evaluation in the paper</a> · Section VI, Table I</p>
+        </section>
+        <section><h2 id="limitations">Scope of the results</h2><p>The evaluation used a fixed six-word vocabulary and a small recording set. Recognizing new speakers, accents and commands would require a broader test.</p></section>
+        <section class="rs-source"><h2 id="resources">Paper and resources</h2>
+        <p class="rs-paper-title">A Novel Approach of System Design for Dialect Speech Interaction with NAO Robot</p><p><strong>Ming Chen</strong>, Lujia Wang, Cheng-Zhong Xu, and Renfa Li</p>
+        <p class="rs-evidence">IEEE ICAR · 2017 · Published</p>
+        <div class="rs-links"><a href="https://doi.org/10.1109/ICAR.2017.8023652">Read paper</a></div><div class="rs-back">
+        <a href="/publications/#nao">Publication and citation</a><a href="/#work">More work</a></div>
+        </section></article></div></main>
+    <footer class="site-footer"><div class="container footer-wrap">
+      <div><a class="footer-name" href="/">Ming Chen</a><span class="footer-place">Melbourne, Australia</span></div>
+      <nav aria-label="Contact and profiles"><a href="mailto:winfred1206@gmail.com">Email</a>
+      <a href="https://github.com/MingCHEN-Github">GitHub</a><a href="https://www.linkedin.com/in/ming-chen-6056b4b9/">LinkedIn</a>
+      <a href="https://scholar.google.com.au/citations?user=KGdnd20AAAAJ&amp;hl=en">Google Scholar</a><a href="/off-duty/">Off duty</a></nav>
+    </div></footer></body></html>

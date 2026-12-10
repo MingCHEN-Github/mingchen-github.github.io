@@ -1,45 +1,24 @@
-# Ming Chen - personal website
+# Ming Chen’s portfolio
 
-Research and engineering portfolio: four research case studies, an engineering training study, professional experience and supervised collaborations, publications, research notes, an About page, and a downloadable CV.
+The source for [mingchen-github.github.io](https://mingchen-github.github.io/) includes Ming’s research, professional experience, writing, and CV.
 
-This portable copy is configured for `https://mingchen-github.github.io/`. The existing hosted site is independent of this deployment copy.
+## Build and preview
 
-## Deploy
-
-Follow `DEPLOY_GITHUB_PAGES.md`. A complete build-and-deploy workflow is included at `.github/workflows/deploy.yml`.
-
-Normal builds need only Python 3 and its standard library:
+Run these commands from the repository root with Python 3.9 or later.
 
 ```sh
 python3 scripts/build.py
 python3 scripts/check.py
-```
-
-The generated website is in `dist/`. The source PDF and image assets are already included.
-
-## Edit
-
-- `src/content.json`: identity, contact links, current role, experience, collaborations, teaching, recognition, research interests, project descriptions, and publication data.
-- `scripts/build.py`: page templates, research notes, and page layouts.
-- `src/styles.css`: typography, colors, responsive layouts, and print styles.
-- `src/app.js`: navigation, filters, diagram controls, and citation copying.
-- `scripts/make_assets.py`: optional PDF CV and social image regeneration, requiring reportlab, Pillow, and DejaVu fonts. Check its concise PDF summaries when changing CV text.
-
-To use a custom domain:
-
-```sh
-python3 scripts/set_site_url.py https://example.com
-```
-
-Then commit and push; the workflow rebuilds the website automatically. Replace `example.com` with your registered domain and also configure GitHub Pages and DNS as described in the deployment guide.
-
-## Local preview
-
-```sh
-python3 scripts/build.py
 python3 -m http.server 8000 --directory dist
 ```
 
-Open `http://localhost:8000`. The website's root-relative links require a user-site deployment or a custom domain at the site root. A repository-subdirectory Pages URL would need a base-path adjustment.
+Open http://localhost:8000. Pushing to `main` triggers the existing GitHub Pages workflow, which builds, checks, and publishes `dist/`.
 
-The exported package contains the public website, not the private job-application repository, Git history, or the original hosting configuration.
+## Edit the site
+
+- Update roles, projects, paper records, evidence, teaching, and profile links in `src/content.json`.
+- Edit shared navigation, homepage selections, and About in `scripts/build.py`. The research and career page templates are in `scripts/research.py` and `scripts/career.py`.
+- Add a Blog post as an HTML fragment in `src/blog/` and an entry in `src/blog/posts.json`. The Blog groups posts by their category. Legacy Notes URLs are generated for entries with `legacy_note`.
+- Edit the Off duty page in `scripts/writing.py`. The footer and About page link to it.
+- Put research figures in `src/static/figures/` and record their source, caption, and dimensions with the paper. The homepage portrait comes from Ming's self-profile in the [2024 CLOUDS Lab annual report, page 17](https://clouds.cis.unimelb.edu.au/reports/CLOUDS-Lab-AnnualReport2024.pdf#page=17).
+- Refresh the downloadable PDF with `python3 scripts/make_assets.py` (requires ReportLab). Ordinary builds use the included PDF.

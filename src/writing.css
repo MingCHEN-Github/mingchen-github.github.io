@@ -1,0 +1,113 @@
+.writing-page .page-hero .lead {
+  max-width: 48ch;
+}
+.blog-group {
+  max-width: 65rem;
+  margin: 0 auto 3rem 0;
+}
+.blog-group h2 {
+  margin-bottom: 1rem;
+}
+.blog-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+.blog-entry {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) 3fr;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(1.5rem, 3vw, 2.75rem) 0;
+  border-top: 1px solid var(--line);
+}
+.blog-entry h3 {
+  max-width: 31ch;
+  font-size: clamp(1.35rem, 2.6vw, 2rem);
+  line-height: 1.2;
+}
+.blog-entry h3 a:hover, .blog-entry h3 a:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: .07em;
+  text-underline-offset: .14em;
+}
+.blog-entry p {
+  max-width: 58ch;
+  margin: .7rem 0 0;
+  color: var(--muted);
+}
+.writing-meta, .writing-byline, .writing-crumb {
+  color: var(--muted);
+  font-size: .94rem;
+}
+.writing-meta span {
+  display: block;
+}
+.blog-article {
+  max-width: 49rem;
+  padding-block: clamp(2.5rem, 6vw, 6rem);
+  margin-inline: auto;
+}
+.blog-article header {
+  padding-bottom: 2rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--line);
+}
+.blog-article h1 {
+  margin: 1rem 0;
+  font-size: clamp(2.25rem, 5vw, 3.9rem);
+  letter-spacing: -.04em;
+  line-height: 1.06;
+}
+.writing-byline {
+  margin-top: 1rem;
+}
+.blog-article .prose h2 {
+  margin-top: 2rem;
+}
+.writing-page a:not(.blog-entry a) {
+  text-decoration: underline;
+  text-decoration-thickness: .06em;
+  text-underline-offset: .17em;
+}
+.writing-back {
+  border-top: 1px solid var(--line);
+  margin-top: 2rem;
+  padding-top: 1rem;
+}
+.off-duty-poem {
+  display: grid;
+  grid-template-columns: minmax(0, 356px) minmax(0, 31rem);
+  align-items: center;
+  justify-content: start;
+  gap: clamp(2rem, 6vw, 5rem);
+  margin: 0;
+}
+.off-duty-poem img {
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.off-duty-poem h2 {
+  font-size: 1.1rem;
+}
+.off-duty-poem blockquote {
+  margin: 1rem 0;
+  color: var(--ink);
+  font-family: var(--serif, Georgia, serif);
+  font-size: clamp(1.18rem, 2vw, 1.5rem);
+  line-height: 1.55;
+}
+.off-duty-poem .writing-source {
+  color: var(--muted);
+  font-size: .92rem;
+}
+.writing-source a {
+  display: inline-block;
+}
+@media (max-width: 46rem) {
+  .blog-entry, .off-duty-poem { grid-template-columns: 1fr; }
+  .blog-entry { gap: .55rem; }
+  .writing-meta { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+  .off-duty-poem img { max-width: 356px; }
+}

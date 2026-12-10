@@ -1,6 +1,6 @@
 {
   "name": "Ming Chen",
-  "role": "Researcher & engineer in cloud and AI systems",
+  "role": "Lead Data Scientist at CyterX · Cloud and AI systems researcher",
   "email": "winfred1206@gmail.com",
   "github": "https://github.com/MingCHEN-Github",
   "linkedin": "https://www.linkedin.com/in/ming-chen-6056b4b9/",
@@ -15,8 +15,8 @@
       "venue": "IEEE TSC · 2026",
       "year": "2026",
       "status": "Early Access",
-      "title": "Making dynamic systems experiments reproducible.",
-      "summary": "A configurable emulation framework for evaluating microservice scheduling policies under controllable cloud–edge dynamics.",
+      "title": "Replay changing workloads on a 46-node Kubernetes testbed",
+      "summary": "iDynamics runs real microservices under repeatable changes in request mix, service traffic and network conditions.",
       "paper_title": "iDynamics: A Configurable Emulation Framework for Evaluating Microservice Scheduling Policies under Controllable Cloud–Edge Dynamics",
       "authors": "Ming Chen, Muhammed Tawfiqul Islam, Maria Rodriguez Read, and Rajkumar Buyya",
       "paper": "https://doi.org/10.1109/TSC.2026.3735871",
@@ -28,28 +28,38 @@
         "Istio",
         "Prometheus"
       ],
-      "problem": "A scheduling policy can look effective under one workload and struggle when traffic, network conditions, or application behavior changes. Comparing policies requires a way to control those changes and repeat the experiment.",
-      "contribution": "I developed a configurable framework that connects workload generation, evolving service call graphs, network emulation, and policy evaluation. The implementation uses aggregate Prometheus queries and sparse graph construction, with distributed network verification and per-run evidence records.",
+      "problem": "A scheduler might appear to improve response time simply because the next run saw lighter traffic. Comparing policies requires giving each one the same sequence of requests and network changes, then checking what the application actually experienced.",
+      "contribution": "I built iDynamics to replay those inputs on Kubernetes. The framework reconstructs the active service call graph from telemetry, changes delay and bandwidth between nodes, and lets different scheduling policies act on the same observations.",
       "decisions": [
         [
-          "Make dynamics configurable",
-          "Represent workload and network changes as experimental inputs so that the same scenario can be replayed across scheduling policies."
+          "Reconstruct only the active graph",
+          "Aggregate service-mesh measurements identify which services exchanged traffic in each interval. The graph changes as the mix of requests changes."
         ],
         [
-          "Connect application and infrastructure views",
-          "Use service-level telemetry and call-graph information together with node-level network conditions to describe the environment a scheduler actually sees."
-        ],
-        [
-          "Evaluate the emulation itself",
-          "Measure how closely configured delay and bandwidth match observed behavior, alongside the effect of scheduling decisions."
+          "Measure the injected conditions",
+          "Distributed measurement agents check the resulting network conditions between workers. Each run records the configuration and starting placement alongside the observed application response."
         ]
       ],
-      "result": "The framework was evaluated on a research testbed with one control-plane node and 45 workers. Delay-injection validation across 72 directed pairs in a nine-worker subset reported a mean absolute error of 0.274 ms. Mean relative bandwidth-shaping error was 4.28% in the reported validation.",
-      "limitation": "Emulation offers controlled conditions for comparing policies. Its results still depend on the selected applications, hardware, workloads, and configured dynamics; evaluation in another deployment requires fresh measurements.",
-      "metric": "45",
-      "metric_label": "worker nodes in the evaluation testbed",
+      "result": "The 46-node testbed had one control-plane node and 45 workers. In a network-fidelity check across 72 directed paths among nine workers, measured delay differed from the target by 0.274 ms on average (mean absolute error). Bandwidth shaping had a mean relative error of 4.28% across those paths.",
+      "limitation": "These figures measure how closely the testbed reproduced the configured network. Application latency and throughput were measured separately for each scheduling policy and workload.",
+      "metric": "46 nodes",
+      "metric_label": "one control-plane node and 45 workers",
       "secondary_metric": "0.274 ms",
-      "secondary_label": "mean absolute delay error"
+      "secondary_label": "mean absolute delay error across 72 directed paths",
+      "setup": "46-node Kubernetes cluster",
+      "measure": "Network-emulation fidelity",
+      "evaluation_source": "Section VIII-C, Table IV",
+      "figure": [
+        "idynamics-framework.webp",
+        1700,
+        670,
+        "The graph analyzer and networking manager provide changing inputs to a scheduling policy running on Kubernetes.",
+        "The graph analyzer measures service traffic while the networking manager controls and measures the links between nodes. Both feed the policy under test.",
+        "Fig. 2"
+      ],
+      "featured_text": "A 46-node Kubernetes testbed makes changing workloads and network conditions repeatable across scheduling policies.",
+      "bibtex": "@article{chen2026idynamics, title={iDynamics: A Configurable Emulation Framework for Evaluating Microservice Scheduling Policies under Controllable Cloud–Edge Dynamics}, ISSN={2372-0204}, url={http://dx.doi.org/10.1109/TSC.2026.3735871}, DOI={10.1109/tsc.2026.3735871}, journal={IEEE Transactions on Services Computing}, publisher={Institute of Electrical and Electronics Engineers (IEEE)}, author={Chen, Ming and Islam, Muhammed Tawfiqul and Read, Maria Rodriguez and Buyya, Rajkumar}, year={2026}, pages={1–17} }",
+      "case_url": "/projects/idynamics/"
     },
     {
       "id": "trade",
@@ -59,8 +69,8 @@
       "venue": "IEEE TPDS · 2026",
       "year": "2026",
       "status": "Published",
-      "title": "Placing microservices with traffic and network conditions in view.",
-      "summary": "Network- and traffic-aware adaptive scheduling for microservices operating under changing conditions.",
+      "title": "Place services where their traffic costs less",
+      "summary": "TraDE moves running microservices when changing traffic and network delays push application response times above a target.",
       "paper_title": "TraDE: Network and Traffic-Aware Adaptive Scheduling for Microservices Under Dynamics",
       "authors": "Ming Chen, Muhammed Tawfiqul Islam, Maria Rodriguez Read, and Rajkumar Buyya",
       "paper": "https://doi.org/10.1109/TPDS.2025.3626424",
@@ -71,27 +81,37 @@
         "Scheduling",
         "Telemetry"
       ],
-      "problem": "Microservice response time depends on how much services communicate and the network paths between their hosts. Workload and network changes can make an initially reasonable placement expensive.",
-      "contribution": "I developed an adaptive scheduling approach that brings measured inter-service traffic and node-to-node network delay into placement decisions, subject to resource constraints.",
+      "problem": "A request to read a timeline calls a different set of services from a request to publish a post. A placement that works for one mix can send large volumes of traffic across a slow link when the mix changes.",
+      "contribution": "I developed a Kubernetes extension that combines directed service-to-service traffic with measured node-to-node delay. A parallel greedy search chooses placements within node capacity, and the controller can redeploy services when response time exceeds the target.",
       "decisions": [
         [
-          "Model communication in both directions",
-          "Request and response traffic may be asymmetric. Treating both directions explicitly gives the placement objective a more useful picture of communication cost."
+          "Count traffic in both directions",
+          "The request and response between two services can differ considerably in size. The placement objective weights each direction by traffic and the delay of the corresponding network path."
         ],
         [
-          "Adapt to observed service performance",
-          "Use response-time behavior to identify when the current placement needs reconsideration, then evaluate feasible scheduling changes."
-        ],
-        [
-          "Keep placement decisions executable",
-          "Connect the scheduling algorithm to Kubernetes deployment controls and validate its effects with application-level performance measurements."
+          "Measure the application after a move",
+          "The search uses communication cost to compare placements. End-to-end response time and throughput show how the new placement affects people using the application."
         ]
       ],
-      "result": "In the evaluated DeathStarBench Social Network scenarios on a ten-node Kubernetes cluster, TraDE reports up to 48.3% lower average response time than NetMARKS under changing request patterns and controlled node delays. This is the largest improvement in the tested scenarios, rather than an expected result for every deployment.",
-      "limitation": "Moving services also has a cost. Placement benefits depend on traffic measurements, the duration of network changes, available capacity, and the operational effect of migration.",
-      "metric": "48.3%",
-      "metric_label": "maximum reduction in average response time vs. NetMARKS",
-      "preprint": "https://arxiv.org/abs/2411.05323"
+      "result": "On the DeathStarBench Social Network application, the team compared TraDE with NetMARKS on a ten-node Kubernetes cluster. Across the tested request rates, the largest reductions in mean response time were 48.3% for reading a user timeline, 25.8% for reading a home timeline and 12.3% for composing a post.",
+      "limitation": "These are the largest observed reductions for each operation. The benefit of moving services depends on the request mix, available capacity and how long the network conditions persist.",
+      "metric": "Up to 48.3%",
+      "metric_label": "lower mean response time for read-user-timeline versus NetMARKS",
+      "preprint": "https://arxiv.org/abs/2411.05323",
+      "setup": "DeathStarBench Social Network",
+      "measure": "Mean response time by operation",
+      "evaluation_source": "Section VIII, Fig. 12",
+      "figure": [
+        "trade-framework.webp",
+        1660,
+        1150,
+        "Service traffic and node delays feed the parallel placement mapper in the TraDE framework.",
+        "TraDE pairs the traffic graph with measured node delays. The mapper searches for a feasible placement when the current deployment misses a performance target.",
+        "Fig. 4"
+      ],
+      "featured_text": "A traffic-aware Kubernetes scheduler reduced mean user-timeline response time by up to 48.3% against NetMARKS in the Social Network benchmark.",
+      "bibtex": "@article{chen2026trade, title={TraDE: Network and Traffic-Aware Adaptive Scheduling for Microservices Under Dynamics}, volume={37}, ISSN={2161-9883}, url={http://dx.doi.org/10.1109/TPDS.2025.3626424}, DOI={10.1109/tpds.2025.3626424}, number={1}, journal={IEEE Transactions on Parallel and Distributed Systems}, publisher={Institute of Electrical and Electronics Engineers (IEEE)}, author={Chen, Ming and Islam, Muhammed Tawfiqul and Read, Maria Rodriguez and Buyya, Rajkumar}, year={2026}, month=Jan, pages={76–89} }",
+      "case_url": "/projects/trade/"
     },
     {
       "id": "agentfair",
@@ -101,8 +121,8 @@
       "venue": "Preprint · 2026",
       "year": "2026",
       "status": "Preprint",
-      "title": "Structured dataset evaluation through collaborative agents.",
-      "summary": "A multi-agent workflow for evaluating the findability, accessibility, interoperability, and reusability of geospatial datasets.",
+      "title": "Trace a dataset assessment back to its evidence",
+      "summary": "AgentFAIR evaluates how readily someone can find, access, combine and reuse a geospatial dataset. Each judgment points back to metadata or repository evidence.",
       "paper_title": "AgentFAIR: A Multi-Agent Collaborative Framework for FAIRness Evaluation of Geospatial Datasets",
       "authors": "Ming Chen and Pranav Pai",
       "paper": "https://arxiv.org/abs/2607.15781",
@@ -113,29 +133,39 @@
         "FastAPI",
         "React"
       ],
-      "problem": "FAIRness assessment involves interpreting metadata, checking evidence, and applying criteria consistently across heterogeneous geospatial datasets. Repeating that work manually is time-consuming.",
-      "contribution": "As co-first and corresponding author, I worked with a supervised student on a multi-agent approach to structured FAIRness evaluation. The implementation connects metadata extraction, 13 FAIR sub-principle evaluators, and critic feedback loops through a LangGraph workflow, with a FastAPI service and a React dashboard.",
+      "problem": "Two tools can give the same dataset very different FAIR scores because they inspect different metadata and apply different rubrics. A repository maintainer needs to see which criteria affected the score and what evidence supported each judgment.",
+      "contribution": "As co-first and corresponding author, I worked with Pranav Pai on a workflow with 13 criterion-specific evaluators. Each returns a score, evidence and a recommendation. A critic checks those judgments and can request a second assessment. A dashboard displays the evidence alongside the scores.",
       "decisions": [
         [
-          "Organize around explicit criteria",
-          "Separate the dimensions of findability, accessibility, interoperability, and reusability so that an assessment can be understood criterion by criterion."
+          "Use one rubric per criterion",
+          "Separate scoring for identifiers, access protocols, provenance and other criteria makes it possible to inspect a particular judgment."
         ],
         [
-          "Keep the evidence visible",
-          "Treat an assessment as a structured evaluation with supporting observations, rather than only a fluent explanation."
-        ],
-        [
-          "Make evaluation part of the workflow",
-          "Examine the behavior of the assessment process itself, including consistency and the interpretation of dataset metadata."
+          "Check the critic separately",
+          "The evaluation repeated the same assessments with and without the critic. A separate expert review examined how closely the system’s judgments matched human consensus."
         ]
       ],
-      "result": "The public research implementation includes a multi-agent workflow and an interactive evaluation dashboard. The linked preprint presents the methodology and evaluation; the archived software record provides an additional release reference.",
-      "limitation": "An agent-generated assessment depends on available metadata, access to evidence, the chosen criteria, and model behavior. The public repository does not include every benchmark artifact needed to reproduce all manuscript results.",
-      "metric": "FAIR",
-      "metric_label": "findable · accessible · interoperable · reusable",
+      "result": "The preprint evaluates 50 datasets from ten repositories. On a ten-dataset subset assessed five times, average agreement across runs was 89% with the critic and 71% without it. On a separate expert comparison covering 15 datasets, 82% of sub-principle judgments aligned with expert consensus.",
+      "limitation": "Repeatability and agreement with experts answer different questions. The expert comparison was small, model comparisons stayed within one family, and the public release omits some raw evaluation artifacts.",
+      "metric": "13",
+      "metric_label": "FAIR sub-principles evaluated individually",
       "archive": "https://zenodo.org/records/18529560",
       "screenshot": "/assets/agentfair-dashboard.png",
-      "screenshot_caption": "An example assessment shown in the public AgentFAIR dashboard. The displayed FAIR score describes that example dataset; it is not a measure of model accuracy."
+      "screenshot_caption": "An example assessment shown in the public AgentFAIR dashboard. The displayed FAIR score describes that example dataset; it is not a measure of model accuracy.",
+      "setup": "50 geospatial datasets from ten repositories",
+      "measure": "Repeatability and expert agreement",
+      "evaluation_source": "Sections 5.7 and 5.9, Table 8",
+      "figure": [
+        "agentfair-workflow.webp",
+        1700,
+        714,
+        "Metadata extraction feeds four groups of FAIR evaluators before critic review and reporting.",
+        "The workflow gathers metadata once, evaluates the four FAIR dimensions in parallel, and checks the supporting evidence before producing a report.",
+        "Fig. 1"
+      ],
+      "featured_text": "A multi-agent workflow assesses 13 FAIR criteria and links its judgments to source evidence for geospatial datasets.",
+      "bibtex": "@misc{chen2026agentfair,\n      title={AgentFAIR: A Multi-Agent Collaborative Framework for FAIRness Evaluation of Geospatial Datasets},\n      author={Ming Chen and Pranav Pai},\n      year={2026},\n      eprint={2607.15781},\n      archivePrefix={arXiv},\n      primaryClass={cs.AI},\n      url={https://arxiv.org/abs/2607.15781},\n}",
+      "case_url": "/projects/agentfair/"
     },
     {
       "id": "enbeats",
@@ -145,8 +175,8 @@
       "venue": "IEEE CLOUD · 2023",
       "year": "2023",
       "status": "Published",
-      "title": "Forecasting multiple cloud resources with ensemble learning.",
-      "summary": "An ensemble learning method for multiple-resource prediction in cloud computing environments.",
+      "title": "Forecast CPU, memory and network demand together",
+      "summary": "EN-Beats combines related resource signals to forecast cloud demand ten minutes ahead.",
       "paper_title": "EN-Beats: A Novel Ensemble Learning-Based Method for Multiple Resource Predictions in Cloud",
       "authors": "Ming Chen, Maria Rodriguez Read, Patricia Arroba, and Rajkumar Buyya",
       "paper": "https://doi.org/10.1109/CLOUD60044.2023.00025",
@@ -156,39 +186,48 @@
         "Ensemble learning",
         "Cloud resources"
       ],
-      "problem": "Cloud resource demand changes over time, and different resource signals can exhibit different patterns. Resource management benefits from anticipating demand before making scaling or placement decisions.",
-      "contribution": "I developed an ensemble learning approach for predicting multiple cloud resource demands, connecting time-series modeling with the needs of resource management.",
+      "problem": "Capacity planning needs advance notice when resource use changes. CPU, memory and network activity can be related, yet using every available metric also introduces irrelevant inputs.",
+      "contribution": "I developed RCorrPolicy to select resource metrics using rank correlations, then combined N-BEATS time-series learners into an ensemble. The study tested metric selection separately on existing forecasting models before evaluating the ensemble.",
       "decisions": [
         [
-          "Forecast across resource signals",
-          "Study multiple resource demands so that a prediction workflow can support decisions beyond a single utilization series."
+          "Select inputs for each resource",
+          "Spearman rank correlation identifies metrics that move together. The useful inputs for CPU forecasts can differ from those for memory or incoming network traffic."
         ],
         [
-          "Use ensemble learning",
-          "Combine predictive modeling choices to address variation in resource behavior across the evaluated datasets."
-        ],
-        [
-          "Connect prediction to system decisions",
-          "Treat forecasts as inputs to resource management, where evaluation must account for both prediction quality and the downstream use of the estimate."
+          "Combine forecasts from several learners",
+          "The ensemble fits N-BEATS learners to different training subsets and weights their predictions. The experiments compare both feature selection and model choice on the same resource traces."
         ]
       ],
-      "result": "The IEEE CLOUD 2023 evaluation uses Bitbrains resource traces and a ten-minute forecasting horizon. Reported CPU NRMSE is 4.4%, compared with 5.84% for N-BEATS; memory NRMSE is 5.93%, compared with 8.22%. Results vary by resource and metric.",
-      "limitation": "Forecasting quality is sensitive to the workload, prediction horizon, available history, and shifts in behavior. A deployment should validate the model against its own resource traces.",
+      "result": "On Bitbrains traces at a ten-minute horizon, EN-Beats recorded 4.40% normalized root mean squared error for CPU utilization, compared with 5.84% for N-BEATS. For memory use, the corresponding errors were 5.93% and 8.22%. Lower values indicate smaller forecast error.",
+      "limitation": "The reported numbers describe prediction error on these traces. The study did not measure energy savings or the performance of a production autoscaler using the forecasts.",
       "metric": "10 min",
       "metric_label": "forecasting horizon in the evaluated resource traces",
-      "pdf": "https://clouds.cis.unimelb.edu.au/papers/CloudResourcePredictions2023.pdf"
+      "pdf": "https://clouds.cis.unimelb.edu.au/papers/CloudResourcePredictions2023.pdf",
+      "setup": "Bitbrains cloud resource traces",
+      "measure": "Ten-minute forecast error",
+      "evaluation_source": "Section VI, Tables IV–VI",
+      "figure": [
+        "enbeats-cpu.webp",
+        562,
+        454,
+        "Observed CPU utilization plotted over time with predictions from EN-Beats, N-BEATS, LSTM and TCN.",
+        "The CPU trace shows where each forecast follows the measured rise in utilization and where it misses shorter fluctuations. The paper reports aggregate error across the evaluation window.",
+        "Fig. 10"
+      ],
+      "featured_text": "On Bitbrains traces, ten-minute CPU forecasts had 4.40% normalized error versus 5.84% for N-BEATS.",
+      "bibtex": "@inproceedings{chen2023enbeats, title={EN-Beats: A Novel Ensemble Learning-Based Method for Multiple Resource Predictions in Cloud}, url={http://dx.doi.org/10.1109/CLOUD60044.2023.00025}, DOI={10.1109/cloud60044.2023.00025}, booktitle={2023 IEEE 16th International Conference on Cloud Computing (CLOUD)}, publisher={IEEE}, author={Chen, Ming and Read, Maria Rodriguez and Arroba, Patricia and Buyya, Rajkumar}, year={2023}, month=July, pages={144–154} }",
+      "case_url": "/projects/enbeats/"
     }
   ],
   "scholar": "https://scholar.google.com.au/citations?user=KGdnd20AAAAJ&hl=en",
   "orcid": "https://orcid.org/0000-0002-6120-6630",
   "now": {
-    "role": "Data Scientist · Wearable R&D",
+    "role": "Lead Data Scientist · HOPE Ring",
     "organization": "CyterX Pty Ltd",
     "dates": "October 2026–present",
-    "mode": "Part-time",
-    "summary": "Developing reproducible Python analysis and verification tools for wearable sensor algorithms, with a focus on data quality, timing, and evaluation design."
+    "summary": "Developing HOPE Ring’s fall-detection methods, firmware, sensor dashboard, iOS app and backend services."
   },
-  "research_profile": "I develop learning methods and software for systems that have to make decisions under changing conditions. My work spans cloud–edge resource management, evidence-based agent workflows, and reproducible ML engineering.",
+  "research_profile": "My work brings together motion signals from wearable devices and telemetry from distributed systems. At CyterX I develop fall-detection methods for HOPE Ring. My PhD at the University of Melbourne examined how microservices should respond to changing demand, traffic and network conditions.",
   "research_directions": [
     {
       "title": "Adaptive cloud & edge systems",
@@ -239,17 +278,17 @@
   "experience": [
     {
       "id": "wearables",
-      "role": "Data Scientist · Wearable R&D",
+      "role": "Lead Data Scientist · HOPE Ring",
       "organization": "CyterX Pty Ltd",
       "date": "October 2026–present",
-      "type": "Part-time · Melbourne",
-      "summary": "Develop reproducible Python analysis and verification tools for wearable sensor algorithms. Work includes numerical checks, sensor-data audits, capture-timing analysis, and evaluation design for a wearable-device prototype.",
-      "detail": "I investigate data provenance, participant identity, irregular capture cadence, and repeated readings before treating a dataset as suitable for model development. The work connects algorithm analysis with explicit software checks and participant-separated evaluation design.",
+      "type": "Melbourne, Australia",
+      "summary": "I customise ring firmware, build the motion-capture dashboard, develop the iOS companion app and design backend services. I evaluate fall-detection methods using accelerometer and gyroscope recordings.",
+      "detail": "HOPE Ring is designed to help family or carers check in after a possible fall. I compare motion recordings with observed events and check how gaps in capture affect the detection result.",
       "skills": [
-        "Python",
-        "Sensor data",
-        "Numerical verification",
-        "Evaluation design"
+        "Wearable sensing",
+        "Firmware",
+        "iOS",
+        "Fall detection"
       ]
     },
     {
@@ -258,8 +297,8 @@
       "organization": "The University of Melbourne",
       "date": "March 2023–present",
       "type": "MAST90106 / MAST90107",
-      "summary": "Supervised 10 industry-partner capstone projects involving approximately 50 postgraduate students, from problem formulation and method selection through implementation reviews, evaluation, partner demonstrations, and handover.",
-      "detail": "My role combines technical guidance with communication between student teams, academic coordinators, and external partners. The projects span document intelligence, geospatial assessment, geochemistry, educational feedback, and video analysis.",
+      "summary": "I have supervised 10 industry capstone projects with approximately 50 master’s students. I work with partners to define the question, review implementations with the teams, and help students evaluate and present the results.",
+      "detail": "Projects have covered construction documents, geospatial metadata, geochemistry, student feedback and video captioning.",
       "skills": [
         "Project supervision",
         "Applied ML",
@@ -273,8 +312,8 @@
       "organization": "The University of Melbourne · CLOUDS Laboratory",
       "date": "March 2022–April 2026",
       "type": "Doctoral research",
-      "summary": "Developed forecasting, scheduling, and scaling methods for microservices in dynamic computing environments. Designed algorithms, implemented research software, built Kubernetes testbeds, and evaluated the methods through controlled experiments.",
-      "detail": "The work connects EN-Beats resource forecasting, TraDE traffic-aware scheduling, and iDynamics configurable emulation. iDynamics was evaluated on a testbed with one control-plane node and 45 workers.",
+      "summary": "I designed and implemented forecasting, scheduling and scaling methods for microservices. I used controlled Kubernetes experiments to study what happens when requests follow different paths or when network delays change.",
+      "detail": "I built EN-Beats to predict resource demand, TraDE to place communicating services and iDynamics to compare scheduling policies on a 46-node testbed. AdaScale brings scaling and placement into the same decision.",
       "skills": [
         "Kubernetes",
         "Python",
@@ -288,8 +327,8 @@
       "organization": "Shenzhen Institutes of Advanced Technology, Chinese Academy of Sciences",
       "date": "July 2018–December 2020",
       "type": "Industry–research collaboration",
-      "summary": "Led telecommunications and smart-finance R&D teams, coordinating partner requirements, technical milestones, reporting, and research outputs. Worked on fault propagation and network-state prediction using clustering, sequential association analysis, Bayesian neural networks, and attention-based models.",
-      "detail": "Co-authored DCSA alarm-prediction and LBNN network-state research. This work combined operational-data modeling with delivery responsibilities across research colleagues and industry stakeholders.",
+      "summary": "I led two industry research projects in telecommunications and smart finance, securing and delivering approximately RMB 6 million in project funding. I worked with partners on requirements, milestones and technical delivery.",
+      "detail": "On the telecom projects I co-authored work on predicting alarms from event sequences and identifying changes in core network state. In finance, I worked with colleagues on risk modelling from partially labelled data.",
       "skills": [
         "Telecom analytics",
         "Predictive modeling",
@@ -303,8 +342,8 @@
       "organization": "Shenzhen Institutes of Advanced Technology, Chinese Academy of Sciences",
       "date": "August 2016–June 2018",
       "type": "Systems & robotics engineering",
-      "summary": "Built a cloud robotics pipeline in which multiple Turtlebot robots streamed sensor data to a central server for synchronous fusion into a shared map. Deployed and debugged Linux/Docker/ROS robot-server systems.",
-      "detail": "The integration work involved real-time multi-robot SLAM map fusion, sensor-stream synchronization, routing and connectivity diagnosis, and runtime interfaces between physical devices and central computing.",
+      "summary": "I built a Linux, Docker and ROS platform that streamed sensor readings from multiple TurtleBot robots to a central server. Bringing those readings together in time let the robots contribute to a single map.",
+      "detail": "My work included robot-to-server networking, debugging connectivity, synchronising sensor streams and implementing real-time map fusion.",
       "skills": [
         "Linux",
         "Docker",
@@ -458,14 +497,50 @@
   "additional_preprints": [
     {
       "id": "adascale",
-      "name": "ADASCALE",
+      "name": "AdaScale",
       "paper_title": "ADASCALE: An Adaptive Scaling and Placement Framework for Microservices Under Dynamics",
       "authors": "Ming Chen, Muhammed Tawfiqul Islam, Maria Rodriguez Read, and Rajkumar Buyya",
       "year": "2026",
       "venue": "arXiv · 2026",
       "status": "Preprint",
       "paper": "https://arxiv.org/abs/2607.15681",
-      "arxiv": "2607.15681"
+      "arxiv": "2607.15681",
+      "tag": "Microservice autoscaling",
+      "title": "Coordinate replica counts with network-aware placement",
+      "summary": "AdaScale chooses how many replicas a service needs and where to place them as the request mix and network delays change.",
+      "technologies": [
+        "Kubernetes",
+        "Distributed tracing",
+        "Autoscaling"
+      ],
+      "problem": "Adding replicas can relieve a compute bottleneck while leaving its callers on the far side of a slow link. Moving a service closer to its callers can still leave too little capacity for a sudden change in demand.",
+      "contribution": "I designed a controller with two timescales. Distributed traces and service-mesh metrics identify which request operation is closest to missing its latency target. A scaling loop estimates the replicas it needs, and a faster placement loop reacts to network changes.",
+      "decisions": [
+        [
+          "Follow the request under pressure",
+          "The call graph and service demand are reconstructed per root operation, so the controller can respond when the mix shifts between reading and posting."
+        ],
+        [
+          "Place replicas within capacity",
+          "A greedy placement step uses the current inter-node latency matrix and demand on each service-to-service link while respecting node capacity."
+        ]
+      ],
+      "result": "The team evaluated AdaScale on DeathStarBench Social Network under varying request rates and mixes. Compared with NetMARKS Scale, it delivered up to 2.16 times the compose-post throughput. The maximum throughput ratios were 1.32 for reading the home timeline and 1.36 for reading the user timeline.",
+      "limitation": "The evaluation used one benchmark application. Its three request operations exercise different call graphs, while other applications and changing bandwidth remain open evaluation questions.",
+      "setup": "DeathStarBench Social Network",
+      "measure": "Request throughput",
+      "evaluation_source": "Section VI-D, Fig. 6",
+      "figure": [
+        "adascale-controller.webp",
+        1700,
+        916,
+        "A monitoring loop feeds operation-level demand into the AdaScale service scaler and service placer.",
+        "The analyzer identifies the request operation under pressure. The planner then chooses replica counts and maps the replicas to nodes.",
+        "Fig. 3"
+      ],
+      "featured_text": "A two-timescale Kubernetes controller jointly chooses replica counts and placements. On compose-post, throughput reached up to 2.16 times that of NetMARKS Scale.",
+      "bibtex": "@misc{chen2026adascale,\n      title={ADASCALE: An Adaptive Scaling and Placement Framework for Microservices Under Dynamics},\n      author={Ming Chen and Muhammed Tawfiqul Islam and Maria Rodriguez Read and Rajkumar Buyya},\n      year={2026},\n      eprint={2607.15681},\n      archivePrefix={arXiv},\n      primaryClass={cs.NI},\n      url={https://arxiv.org/abs/2607.15681},\n}",
+      "case_url": "/projects/adascale/"
     },
     {
       "id": "taxonomy",
@@ -476,7 +551,9 @@
       "venue": "arXiv · 2026",
       "status": "Preprint",
       "paper": "https://arxiv.org/abs/2604.25222",
-      "arxiv": "2604.25222"
+      "arxiv": "2604.25222",
+      "featured_text": "The survey classifies 84 systems and 13 evaluation artifacts by where control runs, which changes a system models, how it adapts and how it was tested. It identifies gaps in cross-layer coordination and repeatable evaluation under changing conditions.",
+      "bibtex": "@misc{chen2026taxonomy,\n      title={Adaptive Management of Microservices in Dynamic Computing Environments: A Taxonomy and Future Directions},\n      author={Ming Chen and Muhammed Tawfiqul Islam and Maria Rodriguez Read and Rajkumar Buyya},\n      year={2026},\n      eprint={2604.25222},\n      archivePrefix={arXiv},\n      primaryClass={cs.DC},\n      url={https://arxiv.org/abs/2604.25222},\n}"
     }
   ],
   "engineering_study": {
@@ -512,5 +589,112 @@
     ],
     "outcome": "Completed 197 seven-epoch experiments and verified reproduction of the selected CUDA model, optimizer, and scheduler states. Documented numerical differences on CPU.",
     "boundary": "This is an engineering assessment study. The validation set was used during development, so the results are not an independent test-set estimate."
+  },
+  "earlier_publications": [
+    {
+      "id": "lbnn",
+      "name": "LBNN",
+      "year": "2020",
+      "paper_title": "LBNN: Perceiving the State Changes of a Core Telecommunications Network via Linear Bayesian Neural Network",
+      "authors": "Yanying Lin, Kejiang Ye, Ming Chen, Naitian Deng, Tailin Wu, and Cheng-Zhong Xu",
+      "venue": "IEEE ICPADS · 2020",
+      "status": "Published",
+      "paper": "https://doi.org/10.1109/ICPADS51040.2020.00020",
+      "featured_text": "When should an operator intervene in a changing network? Our linear Bayesian neural network modeled interactions between devices, temporal dependencies and uncertainty. The study reported 92.1% average detection accuracy on the evaluated core-network data.",
+      "bibtex": "@inproceedings{chen2020lbnn, title={LBNN: Perceiving the State Changes of a Core Telecommunications Network via Linear Bayesian Neural Network}, url={http://dx.doi.org/10.1109/ICPADS51040.2020.00020}, DOI={10.1109/icpads51040.2020.00020}, booktitle={2020 IEEE 26th International Conference on Parallel and Distributed Systems (ICPADS)}, publisher={IEEE}, author={Lin, Yanying and Ye, Kejiang and Chen, Ming and Deng, Naitian and Wu, Tailin and Xu, Cheng-Zhong}, year={2020}, month=Dec, pages={72–80} }"
+    },
+    {
+      "id": "dcsa",
+      "name": "DCSA",
+      "year": "2019",
+      "paper_title": "DCSA: Using Density-Based Clustering and Sequential Association Analysis to Predict Alarms in Telecommunication Networks",
+      "authors": "Peng Lin, Kejiang Ye, Ming Chen, and Cheng-Zhong Xu",
+      "venue": "IEEE ICPADS · 2019",
+      "status": "Published",
+      "paper": "https://doi.org/10.1109/ICPADS47876.2019.00010",
+      "featured_text": "Alarms arrive in bursts, and their order can help predict the next event. We clustered events by time density, mined associations and discarded rules inconsistent with event order. Of eight million operator alarms, 7.5 million were used to learn rules and the remainder to evaluate them.",
+      "bibtex": "@inproceedings{chen2019dcsa, title={DCSA: Using Density-Based Clustering and Sequential Association Analysis to Predict Alarms in Telecommunication Networks}, url={http://dx.doi.org/10.1109/ICPADS47876.2019.00010}, DOI={10.1109/icpads47876.2019.00010}, booktitle={2019 IEEE 25th International Conference on Parallel and Distributed Systems (ICPADS)}, publisher={IEEE}, author={Lin, Peng and Ye, Kejiang and Chen, Ming and Xu, Cheng-Zhong}, year={2019}, month=Dec, pages={1–8} }"
+    },
+    {
+      "id": "spfd",
+      "name": "Pre-loan fraud detection",
+      "year": "2019",
+      "paper_title": "Semi-Supervised Anti-Fraud Models for Cash Pre-Loan in Internet Consumer Finance",
+      "authors": "Wanlin Sun, Ming Chen, Jie-xia Ye, Yuhang Zhang, Cheng-zhong Xu, Yangqing Zhang, Yaonan Wang, Wen Wu, Peng Zhang, and Feipeng Qu",
+      "venue": "IEEE ICPS · 2019",
+      "status": "Published",
+      "paper": "https://doi.org/10.1109/ICPHYS.2019.8780344",
+      "featured_text": "Fraud labels were sparse in a dataset of 285,771 loan applicants. We compared ways to select features and used known labels to guide clustering. The reported adjusted Rand index was 0.817, measuring agreement between the resulting clusters and reference labels.",
+      "bibtex": "@inproceedings{chen2019spfd, title={Semi-Supervised Anti-Fraud Models for Cash Pre-Loan in Internet Consumer Finance}, url={http://dx.doi.org/10.1109/ICPHYS.2019.8780344}, DOI={10.1109/icphys.2019.8780344}, booktitle={2019 IEEE International Conference on Industrial Cyber Physical Systems (ICPS)}, publisher={IEEE}, author={Sun, Wanlin and Chen, Ming and Ye, Jie-xia and Zhang, Yuhang and Xu, Cheng-zhong and Zhang, Yangqing and Wang, Yaonan and Wu, Wen and Zhang, Peng and Qu, Feipeng}, year={2019}, month=May, pages={635–640} }"
+    },
+    {
+      "id": "gan",
+      "name": "Hybrid encoding for financial behavior",
+      "year": "2019",
+      "paper_title": "The Constrained GAN with Hybrid Encoding in Predicting Financial Behavior",
+      "authors": "Yuhang Zhang, Wensi Yang, Wanlin Sun, Kejiang Ye, Ming Chen, and Cheng-Zhong Xu",
+      "venue": "AIMS · 2019",
+      "status": "Published",
+      "paper": "https://doi.org/10.1007/978-3-030-23367-9_2",
+      "featured_text": "We studied rare outcomes in a financial dataset of about 40,000 customers. The pipeline encoded categorical and numerical features separately, enriched the minority class with a constrained generative model, and combined classifier votes. The evaluation examined recall under different encodings.",
+      "bibtex": "@inbook{chen2019gan, title={The Constrained GAN with Hybrid Encoding in Predicting Financial Behavior}, ISBN={9783030233679}, ISSN={1611-3349}, url={http://dx.doi.org/10.1007/978-3-030-23367-9_2}, DOI={10.1007/978-3-030-23367-9_2}, booktitle={Artificial Intelligence and Mobile Services – AIMS 2019}, publisher={Springer International Publishing}, author={Zhang, Yuhang and Yang, Wensi and Sun, Wanlin and Ye, Kejiang and Chen, Ming and Xu, Cheng-Zhong}, year={2019}, pages={13–27} }"
+    },
+    {
+      "id": "nao",
+      "name": "NAO speech interaction",
+      "year": "2017",
+      "paper_title": "A Novel Approach of System Design for Dialect Speech Interaction with NAO Robot",
+      "authors": "Ming Chen, Lujia Wang, Cheng-Zhong Xu, and Renfa Li",
+      "venue": "IEEE ICAR · 2017",
+      "status": "Published",
+      "paper": "https://doi.org/10.1109/ICAR.2017.8023652",
+      "featured_text": "For my undergraduate thesis, I built a speech-to-action prototype for a NAO robot. Six commands linked recorded speech to behaviors including movement, dialogue and dance. I evaluated the recognizer with four-fold cross-validation on 90 utterances.",
+      "tag": "Speech and robotics",
+      "title": "Make a humanoid robot act on spoken commands",
+      "summary": "A spoken command made a NAO robot move, talk or dance. This undergraduate project connected microphones, a speech recognizer and physical robot behaviors.",
+      "technologies": [
+        "MATLAB",
+        "Python",
+        "Speech recognition",
+        "Choregraphe"
+      ],
+      "problem": "A robot has to convert a variable audio signal into a specific action. For a small vocabulary of dialect commands, that meant identifying useful speech features and making the recognition result reach the robot reliably.",
+      "contribution": "I designed a prototype that recorded speech through NAO’s microphones, recognized one of six commands on a computer, and sent the result back to the robot. I combined Gaussian mixture models with hidden Markov models and programmed the corresponding movements and interactions.",
+      "decisions": [
+        [
+          "Process the audio off the robot",
+          "A computer handled feature extraction and classification, while the robot recorded audio and executed the selected behavior."
+        ],
+        [
+          "Test the vocabulary directly",
+          "I collected fifteen utterances for each of six commands and varied the acoustic model parameters in four-fold cross-validation."
+        ]
+      ],
+      "result": "The paper reports 98.3% recognition for the best tested configuration on the 90 collected utterances. The prototype demonstrated the full path from a spoken command to a physical response.",
+      "limitation": "The evaluation used a fixed six-word vocabulary and a small recording set. Recognizing new speakers, accents and commands would require a broader test.",
+      "setup": "Six commands, 90 utterances",
+      "measure": "Four-fold recognition accuracy",
+      "evaluation_source": "Section VI, Table I",
+      "figure": [
+        "nao-prototype.webp",
+        546,
+        309,
+        "Demonstration of the NAO humanoid robot standing on a table beside the experimenter.",
+        "The prototype used NAO’s microphones to capture commands and its programmed behaviors to turn the recognition result into movement.",
+        "Fig. 8"
+      ],
+      "bibtex": "@inproceedings{chen2017nao, title={A novel approach of system design for dialect speech interaction with NAO robot}, url={http://dx.doi.org/10.1109/ICAR.2017.8023652}, DOI={10.1109/icar.2017.8023652}, booktitle={2017 18th International Conference on Advanced Robotics (ICAR)}, publisher={IEEE}, author={Chen, Ming and Wang, Lujia and Xu, Cheng-zhong and Li, Renfa}, year={2017}, month=July, pages={476–481} }",
+      "case_url": "/projects/nao/"
+    }
+  ],
+  "thesis": {
+    "id": "thesis",
+    "name": "PhD thesis",
+    "year": "2025",
+    "title": "Demand Prediction and Service Scaling Methods for Microservices in Dynamic Computing Environments",
+    "institution": "The University of Melbourne",
+    "url": "https://hdl.handle.net/11343/368243",
+    "pdf": "https://clouds.cis.unimelb.edu.au/students/MingPhDThesis2025.pdf",
+    "summary": "My thesis follows four decisions in cloud resource management. EN-Beats forecasts demand, iDynamics recreates changing conditions, TraDE chooses service placements, and AdaScale coordinates placement with replica counts. Together, they let me study how a system responds when both the workload and the network change."
   }
 }

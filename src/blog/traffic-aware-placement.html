@@ -1,0 +1,14 @@
+<p>A social network serves a request to read a timeline. A small lookup can bring back a much larger response. If the two services handling that exchange run on different machines, the path between them becomes part of the request. Moving one service can change the response time even when the application sends exactly the same number of bytes.</p>
+
+<h2>Give each exchange a direction</h2>
+<p>A call graph records which service calls which. Traffic measurements add the volume of data travelling each way. Keeping those directions separate matters when a request is small and its reply is large, particularly if the network delay differs between the outward and return paths.</p>
+
+<h2>Put the call graph on a cluster</h2>
+<p>In TraDE, a candidate placement assigns each service to a host. For each communicating pair, the scheduler multiplies forward traffic by forward delay and reverse traffic by reverse delay. It weights and sums these terms across the application. The resulting score lets the scheduler compare placements while accounting for the capacity of each host.</p>
+<p>That score is a proxy for communication cost. It has a different unit from response time and leaves out work such as request processing inside a service. To see what an application gains from a new placement, we need to run it and time the requests.</p>
+
+<h2>Measure what the user experiences</h2>
+<p>We tested TraDE against other Kubernetes scheduling policies using the DeathStarBench Social Network application. The size of the benefit depended on the operation. Across the request rates we tested, average response time fell by up to 48.3% for reading a user timeline and up to 12.3% for composing a post, compared with the NetMARKS scheduler.</p>
+<p>There is also a cost to moving a running service. A useful comparison records when the scheduler acts and how the application behaves through the move. That lets us ask whether the gain justifies the disruption for this workload and cluster.</p>
+
+<p>The project page walks through the implementation. Figure 12 of the paper reports the response-time comparisons for each request type. <a href="/projects/trade/">TraDE case study</a> · <a href="https://doi.org/10.1109/TPDS.2025.3626424">Research paper</a></p>

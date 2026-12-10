@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdaScale | Ming Chen</title><meta name="description" content="AdaScale chooses how many replicas a service needs and where to place them as the request mix and network delays change.">
+<meta name="theme-color" content="#253eab"><meta property="og:title" content="AdaScale | Ming Chen">
+<meta property="og:description" content="AdaScale chooses how many replicas a service needs and where to place them as the request mix and network delays change."><meta property="og:type" content="website">
+<meta property="og:image" content="https://mingchen-github.github.io/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/styles.css"><link rel="stylesheet" href="/assets/portfolio.css"><link rel="stylesheet" href="/assets/research.css"><script src="/assets/app.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Ming Chen", "url": "https://mingchen-github.github.io", "jobTitle": "Lead Data Scientist", "worksFor": {"@type": "Organization", "name": "CyterX"}, "sameAs": ["https://github.com/MingCHEN-Github", "https://www.linkedin.com/in/ming-chen-6056b4b9/", "https://scholar.google.com.au/citations?user=KGdnd20AAAAJ&hl=en", "https://orcid.org/0000-0002-6120-6630"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "The University of Melbourne"}}</script></head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="container header-inner">
+      <a class="home-brand" href="/" aria-label="Ming Chen homepage"><span class="monogram" aria-hidden="true">mc</span>Ming Chen</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav class="nav-links" id="primary-navigation" aria-label="Main navigation"><a href="/#work" aria-current="page">Work</a><a href="/experience/">Experience</a><a href="/publications/">Publications</a><a href="/blog/">Blog</a><a href="/about/">About</a><a href="/cv/" class="cv-nav">CV</a></nav>
+    </div></header><main id="main" class="research-page"><header class="rs-hero">
+      <div class="container"><nav aria-label="Breadcrumb" class="rs-breadcrumb">
+      <a href="/#work">Selected work</a><span aria-hidden="true">/</span>Microservice autoscaling</nav>
+      <div class="rs-case-intro"><div><p class="rs-meta">arXiv · 2026 · AdaScale</p>
+      <h1>Coordinate replica counts with network-aware placement</h1><p class="rs-intro">AdaScale chooses how many replicas a service needs and where to place them as the request mix and network delays change.</p>
+      <div class="rs-links"><a href="https://arxiv.org/abs/2607.15681">Read preprint</a></div></div><figure class="rs-figure">
+      <a href="/assets/figures/adascale-controller.webp" aria-label="View full-size figure from AdaScale">
+        <img src="/assets/figures/adascale-controller.webp" alt="A monitoring loop feeds operation-level demand into the AdaScale service scaler and service placer." width="1700" height="916"></a>
+      <figcaption>The analyzer identifies the request operation under pressure. The planner then chooses replica counts and maps the replicas to nodes. <a href="https://arxiv.org/abs/2607.15681">Fig. 3 in the paper</a></figcaption></figure></div></div></header>
+      <div class="container rs-case-grid"><aside class="rs-facts" aria-label="Study details">
+        <dl><dt>Research area</dt><dd>Microservice autoscaling</dd><dt>Evaluation setting</dt><dd>DeathStarBench Social Network</dd><dt>Measurement</dt><dd>Request throughput</dd><dt>Tools and methods</dt><dd>Kubernetes, Distributed tracing, Autoscaling</dd></dl></aside>
+      <article class="rs-article"><section><h2 id="problem">The problem</h2><p>Adding replicas can relieve a compute bottleneck while leaving its callers on the far side of a slow link. Moving a service closer to its callers can still leave too little capacity for a sudden change in demand.</p></section>
+        <section><h2 id="contribution">My contribution</h2><p>I designed a controller with two timescales. Distributed traces and service-mesh metrics identify which request operation is closest to missing its latency target. A scaling loop estimates the replicas it needs, and a faster placement loop reacts to network changes.</p>
+        </section>
+        <section><h2 id="decisions">Design decisions</h2><div class="rs-decisions"><div><h3>Follow the request under pressure</h3><p>The call graph and service demand are reconstructed per root operation, so the controller can respond when the mix shifts between reading and posting.</p></div><div><h3>Place replicas within capacity</h3><p>A greedy placement step uses the current inter-node latency matrix and demand on each service-to-service link while respecting node capacity.</p></div></div></section>
+        <section><h2 id="evaluation">Evaluation</h2><p>The team evaluated AdaScale on DeathStarBench Social Network under varying request rates and mixes. Compared with NetMARKS Scale, it delivered up to 2.16 times the compose-post throughput. The maximum throughput ratios were 1.32 for reading the home timeline and 1.36 for reading the user timeline.</p>
+        <p class="rs-evidence"><a href="https://arxiv.org/abs/2607.15681">Evaluation in the paper</a> · Section VI-D, Fig. 6</p>
+        </section>
+        <section><h2 id="limitations">Scope of the results</h2><p>The evaluation used one benchmark application. Its three request operations exercise different call graphs, while other applications and changing bandwidth remain open evaluation questions.</p></section>
+        <section class="rs-source"><h2 id="resources">Paper and resources</h2>
+        <p class="rs-paper-title">ADASCALE: An Adaptive Scaling and Placement Framework for Microservices Under Dynamics</p><p><strong>Ming Chen</strong>, Muhammed Tawfiqul Islam, Maria Rodriguez Read, and Rajkumar Buyya</p>
+        <p class="rs-evidence">arXiv · 2026 · Preprint</p>
+        <div class="rs-links"><a href="https://arxiv.org/abs/2607.15681">Read preprint</a></div><div class="rs-back">
+        <a href="/publications/#adascale">Publication and citation</a><a href="/#work">More work</a></div>
+        </section></article></div></main>
+    <footer class="site-footer"><div class="container footer-wrap">
+      <div><a class="footer-name" href="/">Ming Chen</a><span class="footer-place">Melbourne, Australia</span></div>
+      <nav aria-label="Contact and profiles"><a href="mailto:winfred1206@gmail.com">Email</a>
+      <a href="https://github.com/MingCHEN-Github">GitHub</a><a href="https://www.linkedin.com/in/ming-chen-6056b4b9/">LinkedIn</a>
+      <a href="https://scholar.google.com.au/citations?user=KGdnd20AAAAJ&amp;hl=en">Google Scholar</a><a href="/off-duty/">Off duty</a></nav>
+    </div></footer></body></html>
