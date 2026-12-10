@@ -1057,7 +1057,8 @@
       "summary": "The concise report covers the training protocol, nine optimization campaigns, final recipe and verification results.",
       "paper_title": "Mainrun: Optimizing a GPT-Style Language Model Under a Seven-Epoch Training Budget",
       "authors": "Ming Chen",
-      "download_label": "Download 18-page PDF"
+      "download_label": "Download 18-page PDF",
+      "local_pdf": "/assets/papers/mainrun-short.pdf"
     },
     {
       "id": "mainrun-long",
@@ -1067,7 +1068,8 @@
       "summary": "The extended reference includes worked examples, the run index, ablations, negative results and checks of CPU and CUDA behavior.",
       "paper_title": "Mainrun: Optimizing a GPT-Style Language Model Under a Seven-Epoch Training Budget",
       "authors": "Ming Chen",
-      "download_label": "Download 71-page PDF"
+      "download_label": "Download 71-page PDF",
+      "local_pdf": "/assets/papers/mainrun-long.pdf"
     }
   ]
 }
