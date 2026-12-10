@@ -84,7 +84,7 @@ def home():
     proof=[('book','IEEE TSC & TPDS','Peer-reviewed systems research'),('nodes','45-worker Kubernetes testbed','Controlled cloud–edge experiments'),('code','Research into working software','Cloud systems · ML · sensor data')]
     proof_html=''.join(f'<div class="proof-item"><div class="proof-symbol">{icon(i)}</div><div><strong>{a}</strong><span>{b}</span></div></div>' for i,a,b in proof)
     return layout('', 'Ming Chen is a researcher and engineer in Melbourne, connecting cloud systems, applied AI, reproducible experimentation, and industry collaboration.',f'''<main id="main">
-<section class="hero"><div class="container"><div class="hero-grid"><div><div class="eyebrow">Ming Chen · PhD, University of Melbourne</div><h1>Research ideas.<br><em>Working systems.</em></h1><p class="hero-description">I build and evaluate <strong>cloud and AI systems</strong>.<br>My work connects adaptive infrastructure, evidence-based AI, and reproducible experimentation.</p><div class="button-row"><a href="#work" class="button button-primary">Explore my work</a><a href="/about/" class="button">Meet the researcher</a></div><div class="hero-meta">{icon('pin')} Melbourne, Australia <span aria-hidden="true">·</span> Open to collaboration</div><div class="now-line"><span>Currently</span><a href="/experience/#wearables">Wearable R&D at CyterX</a><small>Part-time</small></div></div>{diagram()}</div><div class="proof-strip">{proof_html}</div></div></section>
+<section class="hero"><div class="container"><div class="hero-grid"><div><div class="eyebrow">Ming Chen · PhD, University of Melbourne</div><h1>Research ideas.<br><em>Working systems.</em></h1><p class="hero-description">I build and evaluate <strong>cloud and AI systems</strong>.<br>My work connects adaptive infrastructure, evidence-based AI, and reproducible experimentation.</p><div class="button-row"><a href="#work" class="button button-primary">Explore my work</a><a href="/about/" class="button">Meet the researcher</a></div><div class="hero-meta">{icon('pin')} Melbourne, Australia <span aria-hidden="true">·</span> Open to collaboration</div><div class="now-line"><span>Currently</span><a href="/experience/#wearables"> Lead Data Scientist </a><small> Wearable R&D at CyterX </small></div></div>{diagram()}</div><div class="proof-strip">{proof_html}</div></div></section>
 <section class="section work-section" id="work" aria-labelledby="work-title"><div class="container"><div class="section-heading"><div><div class="eyebrow">Selected work</div><h2 id="work-title">Ideas, built and evaluated.</h2></div><p>Research contributions with the systems, implementation decisions, and evidence behind them.</p></div><div class="filter-bar" role="group" aria-label="Filter projects"><button class="filter" data-filter="all" aria-pressed="true">All work</button><button class="filter" data-filter="systems" aria-pressed="false">Cloud & systems</button><button class="filter" data-filter="ai" aria-pressed="false">AI & data</button></div><span id="filter-status" class="sr-only" role="status" aria-live="polite">4 projects shown</span><div class="project-grid">{''.join(project_card(p) for p in PROJECTS)}</div></div></section>
 {practice_preview()}
 <section class="section publication-section" aria-labelledby="publications-title"><div class="container"><div class="section-heading"><div><div class="eyebrow">Research</div><h2 id="publications-title">Selected publications.</h2></div><a href="/publications/" class="text-link">Publications & preprints</a></div><div class="publication-list">{''.join(publication(p) for p in PROJECTS[:2]+[PROJECTS[3]])}</div></div></section>
@@ -172,76 +172,4 @@ def practice_preview():
 
 
 def collaboration_preview():
-    return '''<section class="section collaboration-band" aria-labelledby="collaboration-title"><div class="container collaboration-grid"><div><div class="eyebrow">People & applied problems</div><h2 id="collaboration-title">Good systems start<br>with a clear question.</h2><p>I help student teams turn industry briefs into scoped projects, working prototypes, and evaluations they can explain.</p><a class="text-link" href="/experience/#partners">Explore the collaborations</a></div><div><div class="collaboration-numbers"><div><strong>10</strong><span>industry-partner projects</span></div><div><strong>~50</strong><span>postgraduate students</span></div></div><p class="collaboration-context">Supervision through the University of Melbourne’s Master of Data Science program, since 2023.</p><div class="partner-names" aria-label="Selected partners in supervised projects"><span>AURIN</span><span>John Holland Group</span><span>Lithodat</span><span>Melbourne Dental School</span><span>VIMI</span></div></div></div></section>'''
-
-
-def research_directions():
-    rows=[]
-    for item in DATA['research_directions']:
-        links=''.join(f'<a href="{url}">{E(label)}</a>' for url,label in item['links'])
-        rows.append(f'<article class="direction-item"><h3>{E(item["title"])}</h3><p class="direction-question">{E(item["question"])}</p><p>{E(item["work"])}</p><div class="direction-links">{links}</div></article>')
-    return '<div class="directions-list">'+''.join(rows)+'</div>'
-
-
-def recognition_list():
-    return '<div class="recognition-list">'+''.join(f'<article class="recognition-item"><span>{item["year"]}</span><div><h3>{E(item["title"])}</h3><p>{E(item["context"])}</p></div></article>' for item in DATA['recognition'])+'</div>'
-
-
-def partner_details():
-    entries=[]
-    for item in DATA['collaborations']:
-        tags=''.join('<span>'+E(tag)+'</span>' for tag in item['methods'])
-        link=f'<a class="text-link" href="{item["link"]}">{E(item["link_label"])}</a>' if item.get('link') else ''
-        entries.append(f'''<details class="partner-detail" id="partner-{item['id']}"><summary><span><strong>{E(item['partner'])}</strong><span class="partner-subtitle">{E(item['theme'])}</span></span><span class="expand-icon" aria-hidden="true">+</span></summary><div class="partner-content"><h4>{E(item['title'])}</h4><p>{E(item['summary'])}</p><p><strong>My role:</strong> {E(item['role'])}</p><p>{E(item['work'])}</p><div class="partner-methods">{tags}</div>{link}</div></details>''')
-    return '<div class="partner-details">'+''.join(entries)+'</div>'
-
-
-def teaching_entries():
-    return '<div class="teaching-list">'+''.join(f'<article class="teaching-item"><span class="teaching-date">{E(item["date"])}</span><h3>{E(item["role"])} · {E(item["institution"])}</h3><p class="teaching-course">{E(item["course"])}</p><p>{E(item["summary"])}</p></article>' for item in DATA['teaching'])+'</div>'
-
-
-def experience_page():
-    current=DATA['experience'][0]
-    career=''.join(f'<article class="timeline-item" id="{item["id"]}"><div class="timeline-date">{E(item["date"])}</div><div><h3>{E(item["role"])}</h3><p class="timeline-org">{E(item["organization"])}</p><p>{E(item["summary"])}</p><p>{E(item["detail"])}</p><div class="partner-methods">'+''.join('<span>'+E(tag)+'</span>' for tag in item['skills'])+'</div></div></article>' for item in DATA['experience'][1:])
-    return layout('Experience & collaboration','Ming Chen’s wearable R&D, cloud robotics, telecom analytics, industry data science supervision, and university teaching.',f'''<main id="main"><section class="page-hero"><div class="container"><div class="eyebrow">Engineering · People · Delivery</div><h1>Research meets practice.</h1><p class="lead">I’ve worked across robot-server infrastructure, operational analytics, cloud systems, and wearable data. A recurring part of the work is connecting a technical method to a useful question and a team that can act on the result.</p><div class="button-row"><a href="#partners" class="button button-primary">Industry collaborations</a><a href="/cv/" class="button">View CV</a></div></div></section><section class="page-body"><div class="container case-body"><aside class="case-sidebar" aria-label="On this page"><span>On this page</span><a href="#wearables">Current work</a><a href="#career">Career & engineering</a><a href="#partners">Industry partners</a><a href="#teaching">Teaching</a><a href="#translation">Research translation</a></aside><div class="experience-main">
-<section class="current-role" id="wearables"><div class="eyebrow">Current work</div><h2>{E(current['role'])}</h2><p class="current-role-meta">{E(current['organization'])} · {E(current['date'])} · Part-time</p><p>{E(current['summary'])}</p><p>{E(current['detail'])}</p><div class="partner-methods">{''.join('<span>'+E(tag)+'</span>' for tag in current['skills'])}</div></section>
-<section class="experience-section" id="career"><h2>Career & engineering</h2><div class="timeline">{career}</div><article class="training-callout"><div class="eyebrow">ML engineering study</div><h3>Making training results traceable.</h3><p>Modular Transformer software, 197 seven-epoch experiments, and numerical checks across CPU and CUDA.</p><a class="text-link" href="/engineering/reproducible-training/">Read the engineering case study</a></article></section>
-<section class="experience-section" id="partners"><div class="eyebrow">Industry project supervision</div><h2>Working with partners and students.</h2><p>At the University of Melbourne, I have supervised 10 industry-partner Master of Data Science projects involving approximately 50 postgraduate students.</p><p>My role spans problem formulation, method selection, implementation review, evaluation, partner demonstrations, and handover. The examples below describe projects delivered by the supervised teams.</p>{partner_details()}</section>
-<section class="experience-section" id="teaching"><div class="eyebrow">Teaching & mentoring</div><h2>Making technical ideas understandable.</h2><p>I use worked examples, incremental explanations, and constructive feedback to connect abstract concepts with implementation.</p>{teaching_entries()}</section>
-<section class="experience-section" id="translation"><div class="eyebrow">Research translation</div><h2>Understanding the application value.</h2><p>I participated in CSIRO ON Prime with the QuantumVIO team, which received the Facilitator Prize in 2025. The program added experience in explaining research value and exploring how technical ideas connect with potential users.</p><p>Earlier SIAT responsibilities included coordinating industry requirements, technical milestones, and partner reporting across telecommunications and smart-finance projects.</p><div class="button-row">{external('https://quantumvio.com/','QuantumVIO','button')}<a href="/about/#research-interests" class="button">Research interests</a></div></section>
-</div></div></section></main>''','experience')
-
-
-def study_page():
-    item=DATA['engineering_study']
-    rows=''.join(f'<tr><th scope="row">{E(a)}</th><td>{E(b)}</td><td>{E(c)}</td></tr>' for a,b,c in item['components'])
-    return layout(item['title'],item['summary'],f'''<main id="main"><section class="page-hero"><div class="container"><div class="breadcrumbs"><a href="/experience/">Experience</a><span>/</span><span>Engineering case study</span></div><div class="eyebrow">{E(item['context'])}</div><h1>Reproducible<br>Transformer training.</h1><p class="lead">{E(item['summary'])}</p><div class="study-metrics"><div><strong>197</strong><span>training experiments</span></div><div><strong>7 epochs</strong><span>per experiment</span></div><div><strong>CPU & CUDA</strong><span>numerical verification</span></div></div></div></section><section class="page-body"><div class="container case-body"><aside class="case-sidebar" aria-label="On this page"><span>On this page</span><a href="#question">Engineering question</a><a href="#implementation">Implementation</a><a href="#verification">Verification</a><a href="#scope">Study scope</a></aside><article class="prose"><h2 id="question">The engineering question</h2><p>A training result is useful only when its inputs, configuration, implementation, and evaluation behavior can be traced. I approached this assessment as both a model-development task and a software-verification problem.</p><p>{E(item['contribution'])}</p><h2 id="implementation">What I built</h2><div class="engineering-table-wrap"><table class="engineering-table"><thead><tr><th scope="col">Component</th><th scope="col">Implementation</th><th scope="col">Purpose</th></tr></thead><tbody>{rows}</tbody></table></div><h2 id="verification">Verification & outcomes</h2><p>{E(item['outcome'])}</p><p>The checks examined evaluation behavior, configuration validity, parameter routing, and gradient transformations. Device comparisons documented where numerical behavior agreed and where CPU and CUDA execution differed.</p><h3>Why this matters beyond training</h3><p>The same habits carry into systems experiments and sensor-data work: define the protocol, inspect assumptions, keep the evidence tied to its inputs, and distinguish a software check from a broader performance claim.</p><h2 id="scope">Study scope</h2><p>{E(item['scope'])}</p><p>{E(item['boundary'])}</p><p class="source-note">This page describes an assessment study and its engineering methods. It reports no production deployment or independent test-set result.</p><div class="related-work"><a href="/experience/">Experience & collaborations</a><a href="/projects/enbeats/">Resource forecasting research</a></div></article></div></section></main>''','experience')
-
-
-def main():
- OUT.mkdir(exist_ok=True)
- assets=OUT/'assets';assets.mkdir(exist_ok=True)
- for filename in ['styles.css','app.js']: shutil.copy2(SRC/filename,assets/filename)
- downloads=OUT/'downloads';downloads.mkdir(exist_ok=True)
- shutil.copy2(SRC/'static/ming-chen-cv.pdf',downloads/'ming-chen-cv.pdf')
- shutil.copy2(SRC/'static/social-preview.png',assets/'social-preview.png')
- shutil.copy2(SRC/'static/agentfair-dashboard.png',assets/'agentfair-dashboard.png')
- write_page('index.html',home())
- write_page('publications/index.html',publications_page())
- write_page('about/index.html',about_page())
- write_page('experience/index.html',experience_page())
- write_page('engineering/reproducible-training/index.html',study_page())
- write_page('notes/index.html',notes_page())
- write_page('cv/index.html',cv_page())
- for p in PROJECTS:write_page(f'projects/{p["id"]}/index.html',case_page(p))
- for n in NOTES:write_page(f'notes/{n["slug"]}/index.html',note_page(n))
- write_page('404.html',layout('Page not found','Find your way back to Ming Chen’s research and engineering portfolio.','<main id="main"><section class="page-hero"><div class="container"><div class="eyebrow">Page not found</div><h1>Let’s get you back.</h1><p class="lead">This page is unavailable. You can explore the projects or return to the homepage.</p><div class="button-row"><a class="button button-primary" href="/">Homepage</a><a class="button" href="/#work">Selected work</a></div></div></section></main>',contact=False))
- write_page('assets/favicon.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#142b38"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#e2f1e9">MC</text></svg>')
- write_page('assets/social-preview.svg','<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#142b38"/><text x="90" y="140" fill="#bdd9ce" font-family="Arial,sans-serif" font-size="28">MING CHEN · CLOUD &amp; AI SYSTEMS</text><text x="90" y="300" fill="#ffffff" font-family="Arial,sans-serif" font-size="86">Research ideas.</text><text x="90" y="405" fill="#a5d7c2" font-family="Georgia,serif" font-size="92" font-style="italic">Working systems.</text><text x="90" y="535" fill="#c4d5dc" font-family="Arial,sans-serif" font-size="25">PhD, University of Melbourne · Researcher &amp; Engineer</text></svg>')
- pages=['/','/publications/','/about/','/experience/','/engineering/reproducible-training/','/notes/','/cv/']+[f'/projects/{p["id"]}/' for p in PROJECTS]+[f'/notes/{n["slug"]}/' for n in NOTES]
- write_page('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+DATA['site_url']+p+'</loc></url>' for p in pages)+'</urlset>')
- write_page('robots.txt','User-agent: *\nAllow: /\nSitemap: '+DATA['site_url']+'/sitemap.xml\n')
- write_page('assets/content.json',json.dumps(DATA,ensure_ascii=False,indent=2)+'\n')
- print(json.dumps({'pages':len(list(OUT.rglob('*.html'))),'output':str(OUT),'projects':len(PROJECTS)}))
-
-if __name__=='__main__': main()
+    return '''<section class="section collaboration-band" aria-labelledby="collaboration-title"><div class="container collaboration-grid"><div><div class="eyebrow">People & applied problems</div><h2 id="collaboration-title">Good systems start<br>with a clear question.</h2><p>I help student teams turn industry briefs i
