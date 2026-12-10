@@ -373,8 +373,8 @@
       "organization": "School of Mathematics, Monash University",
       "date": "March 2023–present",
       "type": "Academic appointment · Melbourne",
-      "summary": "I teach tutorials and workshops in mathematics for data science, AI and mathematical modelling. I support students through consultations, assignment feedback and examination marking.",
-      "detail": "In August 2026 I joined MTH2040 Mathematical modelling and taught the unit through the end of Semester 2.",
+      "summary": "I have taught tutorials and workshops in Mathematical foundations for data science and AI (MAT9004) and Mathematical modelling (MTH2040).",
+      "detail": "I hold student consultations, give feedback on assignments and mark examinations.",
       "skills": [
         "Mathematical modelling",
         "Linear algebra",
@@ -456,11 +456,11 @@
     {
       "role": "Teaching Associate",
       "institution": "Monash University · School of Mathematics",
-      "date": "From August 2026 through the end of Semester 2",
+      "date": "Semester 2, 2026",
       "course": "Mathematical modelling",
       "code": "MTH2040",
       "url": "https://handbook.monash.edu/2026/units/MTH2040",
-      "summary": "Taught the unit from August through the end of Semester 2. Topics included linear algebra, optimisation and differential equations, with numerical and analytical modelling in Mathematica."
+      "summary": "Topics included linear algebra, optimisation and differential equations, with numerical and analytical modelling in Mathematica."
     },
     {
       "role": "Academic Tutor",
