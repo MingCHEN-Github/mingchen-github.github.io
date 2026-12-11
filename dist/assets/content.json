@@ -732,8 +732,9 @@
       "figure_label": "Accuracy across 100 runs",
       "figure_page": 6,
       "pdf": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=9359184",
-      "download_label": "Publisher PDF (access may be required)",
-      "thumbnail": "/assets/figures/lbnn-accuracy-thumb.webp"
+      "download_label": "Download paper PDF",
+      "thumbnail": "/assets/figures/lbnn-accuracy-thumb.webp",
+      "local_pdf": "/assets/papers/lbnn.pdf"
     },
     {
       "id": "dcsa",
@@ -757,8 +758,9 @@
       "figure_label": "Alarm-processing pipeline",
       "figure_page": 3,
       "pdf": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8975812",
-      "download_label": "Publisher PDF (access may be required)",
-      "thumbnail": "/assets/figures/dcsa-workflow-thumb.webp"
+      "download_label": "Download paper PDF",
+      "thumbnail": "/assets/figures/dcsa-workflow-thumb.webp",
+      "local_pdf": "/assets/papers/dcsa.pdf"
     },
     {
       "id": "spfd",
@@ -782,8 +784,9 @@
       "figure_label": "Feature selection",
       "figure_page": 5,
       "pdf": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8780344",
-      "download_label": "Publisher PDF (access may be required)",
-      "thumbnail": "/assets/figures/spfd-selection-thumb.webp"
+      "download_label": "Download paper PDF",
+      "thumbnail": "/assets/figures/spfd-selection-thumb.webp",
+      "local_pdf": "/assets/papers/spfd.pdf"
     },
     {
       "id": "gan",
@@ -807,8 +810,9 @@
       "figure_label": "Hybrid prediction model",
       "figure_page": 3,
       "pdf": "https://link.springer.com/content/pdf/10.1007/978-3-030-23367-9_2.pdf",
-      "download_label": "Publisher PDF (access may be required)",
-      "thumbnail": "/assets/figures/gan-pipeline-thumb.webp"
+      "download_label": "Download paper PDF",
+      "thumbnail": "/assets/figures/gan-pipeline-thumb.webp",
+      "local_pdf": "/assets/papers/gan.pdf"
     },
     {
       "id": "nao",
